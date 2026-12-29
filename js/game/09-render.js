@@ -205,6 +205,17 @@ function draw() {
       const m = Math.max(1, Math.round(w / 70)),
         uw = w / m,
         f = Math.floor(t * 7 + n * 3) % 10;
+      if (world === 2 && li !== 1 && !L.boss) {
+        const table = q[3] === 'table',
+          im = OZ[(li ? 'r_' : 'd_') + (table ? 'table' : 'isle' + (n % 3))];
+        if (im.width)
+          smooth(() =>
+            table
+              ? g.drawImage(im, x - 6, y - 8 + q.d, w + 12, GY - y + 10 - q.d)
+              : g.drawImage(im, x - 5, y - 4 + q.d, w + 10, Math.min(66, ((w + 10) * im.height) / im.width)),
+          );
+        return;
+      }
       for (let i = 0; i < m; i++)
         g.drawImage(
           world ? (world > 2 ? RM.plats : world > 1 ? OZ.plats : IM.plats) : sheet,

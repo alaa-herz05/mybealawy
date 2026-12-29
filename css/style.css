@@ -1187,3 +1187,12 @@ section#menu #people #closet button, section#menu #people #unis button { flex: 1
 #people #unis span { display: block; font-size: 11px; }
 #people .soon { opacity: 0.6; font-size: 13px; }
 #people #peopleOk { margin-top: 8px; min-width: 130px; }
+
+/* صورة خريطة الكوفي تظهر كاملة */
+#maps #worlds button[data-w='2'],
+section#menu #worlds button[data-w='2'] {
+  --b: url(../assets/images/cafe-oz/oz_thumb.jpg);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-color: #6f9fe6;
+}

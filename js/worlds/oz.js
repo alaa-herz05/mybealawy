@@ -1,5 +1,5 @@
 const OZ = {};
-for (const n of 'bg boss bproj foes proj chair table lamp hang plats ground wall cafe wave'.split(' '))
+for (const n of 'bg boss bproj foes proj chair table lamp hang plats ground wall cafe wave d_pergola d_chair d_sofa d_shrub d_tree d_planter d_isle0 d_isle1 d_isle2 d_table d_lamp d_floor d_stone r_isle0 r_isle1 r_isle2 r_table r_fence r_planter r_shrub r_lamp r_stool r_window r_floor'.split(' '))
   OZ[n] = Object.assign(new Image(), {
     src: 'assets/images/cafe-oz/oz_' + n + (n === 'bg' ? '.jpg' : '.png'),
   });
@@ -12,22 +12,198 @@ function ozLV() {
       ...l,
       name: ['تراس الكوفي', 'جلسة المغرب', 'سطح OZ', 'قتال مستر بدر'][i],
       foe: l.foe.map(([k, x, r]) => [n++ % 8, x, r]),
+      ...(i === 0 ? oz1() : i === 2 ? oz3() : {}),
     })))
   );
+}
+// تصميم المرحلة الأولى: طاولات موزعة بانتظام (يمكن القفز عليها) وبعيدة عن المنصات
+const ozTable = (x) => [x, GY - 44, 60, 'table'];
+const oz1 = () => ({
+  end: 4200,
+  ground: [[0, 900], [990, 1950], [2040, 3000], [3090, 4400]],
+  plat: [
+    [680, 230, 110], [1050, 225, 110], [1620, 230, 120], [1780, 165, 100], [2180, 230, 110],
+    [2720, 225, 110], [3180, 230, 100], [3720, 230, 120], [3880, 165, 100],
+    ozTable(450), ozTable(1350), ozTable(2450), ozTable(3450),
+  ],
+  beam: [[2900, 90], [4020, 90]],
+  sp: [[730, 44], [1540, 44], [2640, 44], [3640, 44]],
+  foe: [[2, 1180, 80], [5, 1780, 100], [2, 2150, 80], [5, 2800, 90], [2, 3300, 80], [5, 3950, 90]],
+});
+// المرحلة الثالثة (السطح): نفس المسافات المجربة مع منصات أعلى وأعداء أكثر
+const oz3 = () => ({
+  end: 4400,
+  ground: [[0, 900], [990, 1950], [2040, 3000], [3090, 4600]],
+  plat: [
+    [660, 230, 110], [790, 165, 90], [1060, 225, 110], [1660, 225, 110], [1790, 160, 100], [2170, 230, 110],
+    [2730, 225, 110], [3190, 230, 100], [3700, 230, 110], [3840, 165, 100], [3980, 110, 90],
+    ozTable(450), ozTable(1350), ozTable(2450), ozTable(3450),
+  ],
+  beam: [[2900, 90], [4150, 90]],
+  sp: [[730, 44], [1560, 44], [2640, 44], [3620, 44]],
+  foe: [[1, 1180, 80], [3, 1760, 100], [4, 2150, 80], [6, 2780, 90], [1, 3300, 80], [3, 3950, 90], [4, 4300, 60]],
+});
+// زينة السطح: سياج على طول الأرضية ثم أعمدة إنارة ونباتات وكراسي
+function ozRoof(a, b) {
+  const put = (n, x, w, dy = 0) => {
+    const im = OZ[n];
+    if (im.width) pic(im, x, GY - (w * im.height) / im.width + 2 + dy, w, (w * im.height) / im.width);
+  };
+  const tables = L.plat.filter((q) => q[3] === 'table');
+  for (let x = a + 2; x < b - 2; x += 58) {
+    const w = Math.min(58, b - 2 - x),
+      im = OZ.r_fence;
+    if (im.width) pic(im, 0, 0, (im.width * w) / 58, im.height, x, GY - 34, w, 36);
+  }
+  // أعمدة الإنارة أولاً في الأماكن الخالية، ثم باقي الزينة حولها
+  const lamps = [];
+  const blocked = (x, w) =>
+    [...L.plat, ...L.beam].some((q) => x < q[0] + (q.length > 2 ? q[2] : q[1]) + 12 && x + w > q[0] - 12) ||
+    L.sp.some(([s, q]) => x < s + q + 6 && x + w > s - 6);
+  for (let x = a + 30; x < b - 40; x += 10)
+    if (!blocked(x, 24) && !(lamps.length && x - lamps.at(-1) < 260)) lamps.push(x);
+  for (const x of lamps) {
+    glow(x + 12, GY - 66, 42 + Math.sin(t * 3 + x) * 3, '#ffd27aaa');
+    put('r_lamp', x, 26);
+  }
+  const set = [['r_planter', 80], ['r_shrub', 30], ['r_stool', 30], ['r_shrub', 30]];
+  for (let x = Math.ceil((a + 10) / 170) * 170; x < b - 30; x += 170) {
+    let [n, w] = set[(x / 170) % set.length];
+    if (x + w > b - 6 || tables.some(([s]) => x < s + 105 && x + w > s - 45)) continue;
+    if (L.sp.some(([s, q]) => x < s + q + 6 && x + w > s - 6)) continue;
+    if (lamps.some((l) => x < l + 34 && x + w > l - 8)) continue;
+    put(n, x, w);
+  }
+  for (const [s] of tables)
+    if (s >= a && s < b) {
+      put('r_stool', s - 34, 28);
+      put('r_stool', s + 66, 28);
+    }
+}
+// أجواء المراحل: غروب بشفق أحمر (الثانية) وليل بنجوم وشهب (الثالثة). بإحداثيات الشاشة
+function ozSky(W0, gy) {
+  if (li !== 1 && li !== 2) return;
+  const q = g.createLinearGradient(0, 0, 0, gy);
+  if (li === 1) {
+    ['#5b3a8e', '#c8456e', '#ff6a4a', '#ffb45e'].forEach((c, i) => q.addColorStop(i / 3, c));
+    g.globalCompositeOperation = 'multiply';
+    g.globalAlpha = 0.85;
+    g.fillStyle = q;
+    g.fillRect(0, 0, W0, gy);
+    g.globalCompositeOperation = 'screen';
+    g.globalAlpha = 1;
+    for (let i = 0; i < 3; i++) {
+      const y = gy * (0.2 + i * 0.16),
+        band = g.createLinearGradient(0, y - 30, 0, y + 30);
+      band.addColorStop(0, '#ff2a4a00');
+      band.addColorStop(0.5, '#ff2a4a55');
+      band.addColorStop(1, '#ff2a4a00');
+      g.fillStyle = band;
+      g.beginPath();
+      g.moveTo(0, y);
+      for (let x = 0; x <= W0; x += 40) g.lineTo(x, y - 26 + Math.sin(x / 130 + t * 0.4 + i * 2) * 16);
+      for (let x = W0; x >= 0; x -= 40) g.lineTo(x, y + 26 + Math.sin(x / 130 + t * 0.4 + i * 2) * 16);
+      g.fill();
+    }
+  } else {
+    g.globalCompositeOperation = 'multiply';
+    ['#1c2064', '#3d3b92', '#9a7cb4'].forEach((c, i) => q.addColorStop(i / 2, c));
+    g.fillStyle = q;
+    g.fillRect(0, 0, W0, gy);
+    g.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#fff';
+    const u = Math.max(1, gy / 400);
+    for (let i = 0; i < 90; i++) {
+      g.globalAlpha = 0.35 + 0.65 * Math.abs(Math.sin(t * (0.8 + (i % 5) * 0.3) + i));
+      g.fillRect((i * 137.5) % W0, (i * 71.3) % (gy * 0.6), u * (i % 9 ? 1.6 : 3), u * (i % 9 ? 1.6 : 3));
+    }
+    // شهب
+    g.lineCap = 'round';
+    for (let i = 0; i < 3; i++) {
+      const T = t / (2.6 + i * 0.9) + i * 0.37,
+        k = (T % 1) / 0.35;
+      if (k > 1) continue;
+      const x = W0 * ((Math.floor(T) * 0.38 + i * 0.29) % 0.8) + W0 * 0.2 - k * gy * 0.55,
+        y = gy * (0.04 + i * 0.09) + k * gy * 0.3,
+        tail = g.createLinearGradient(x, y, x + gy * 0.17, y - gy * 0.092);
+      tail.addColorStop(0, '#ffffff');
+      tail.addColorStop(1, '#9fc4ff00');
+      g.globalAlpha = Math.sin(k * Math.PI);
+      g.strokeStyle = tail;
+      g.lineWidth = 2.5 * u;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(x + gy * 0.17, y - gy * 0.092);
+      g.stroke();
+    }
+  }
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'source-over';
+}
+// زينة تراس الكوفي (المرحلة الأولى)
+function ozTerrace(a, b) {
+  // [الصورة، العرض] والارتفاع يحسب من نسبة الصورة
+  const set = [['d_planter', 84], ['d_lamp', 26], ['d_tree', 82], ['d_sofa', 104], ['d_shrub', 24]];
+  const tables = L.plat.filter((q) => q[3] === 'table');
+  const put = (n, x, w) => {
+    const im = OZ[n];
+    if (im.width) pic(im, x, GY - (w * im.height) / im.width + 2, w, (w * im.height) / im.width);
+  };
+  for (let x = Math.ceil((a + 10) / 190) * 190; x < b - 40; x += 190) {
+    let [n, w] = set[(x / 190) % set.length];
+    // تحت المنصات والأعمدة نضع شجيرة قصيرة بدل العناصر العالية حتى لا تنقطع
+    const covered = [...L.plat.filter((q) => q[3] !== 'table'), ...L.beam].some(([s, ...r]) => x < s + (r.length > 1 ? r[1] : r[0]) + 20 && x + w > s - 20);
+    if (covered && ['d_lamp', 'd_tree'].includes(n)) [n, w] = ['d_shrub', 24];
+    if (x + w > b - 6 || tables.some(([s]) => x < s + 105 && x + w > s - 45)) continue;
+    if (L.sp.some(([s, q]) => x < s + q + 6 && x + w > s - 6)) continue;
+    if (n === 'd_lamp') glow(x + w / 2, GY - 78, 24 + Math.sin(t * 3 + x) * 3, '#ffd27a66');
+    put(n, x, w);
+  }
+  for (const [s] of tables)
+    if (s >= a && s < b) {
+      // المظلة فوق الطاولة إذا لم يكن فوقها منصة أو عمود
+      const open = ![...L.plat.filter((q) => q[3] !== 'table').map((q) => [q[0], q[2]]), ...L.beam].some(
+        ([x, w]) => s - 75 < x + w && s + 135 > x,
+      );
+      if (open) put('d_pergola', s - 75, 210);
+      put('d_chair', s - 36, 32);
+      g.save();
+      g.translate(s + 96, 0);
+      g.scale(-1, 1);
+      put('d_chair', 0, 32);
+      g.restore();
+    }
 }
 const pic = (im, ...a) => {
   if (im.complete && im.width) smooth(() => g.drawImage(im, ...a));
 };
+// الخلفية تظهر كاملة: الجزء الأيسر الإضافي (ADD) يملأ الشاشات العريضة
 function ozBG() {
   const im = OZ.bg;
   if (!im.width) return;
   const m = g.getTransform(),
-    gy = m.d * (GY - 1) + m.f;
+    gy = m.d * (GY - 1) + m.f,
+    W0 = g.canvas.width,
+    ADD = 700,
+    main = im.width - ADD;
   g.save();
   g.setTransform(1, 0, 0, 1, 0, 0);
-  const w = g.canvas.width,
-    dw = w > g.canvas.height ? w : Math.max(w, (gy * 965) / 475);
-  pic(im, 0, 0, 965, 475, (w - dw) / 2, 0, dw, gy);
+  const k = Math.min(W0 / main, gy / im.height),
+    h = im.height * k;
+  // سماء بنفس لون أعلى الصورة للشاشات الطويلة
+  g.fillStyle = '#2c72d8';
+  g.fillRect(0, 0, W0, gy - h + 2);
+  const w = Math.max(W0, im.width * k);
+  pic(im, W0 - w, gy - h, w, h);
+  // تدريج يخفي الحد بين لون السماء وأعلى الصورة
+  if (gy - h > 0) {
+    const fade = g.createLinearGradient(0, gy - h, 0, gy - h + h * 0.18);
+    fade.addColorStop(0, '#2c72d8');
+    fade.addColorStop(1, '#2c72d800');
+    g.fillStyle = fade;
+    g.fillRect(0, gy - h, W0, h * 0.18);
+  }
+  ozSky(W0, gy);
   g.restore();
 }
 function ozGround() {
@@ -36,6 +212,35 @@ function ozGround() {
     g.beginPath();
     g.rect(a, GY - 8, b - a, 600);
     g.clip();
+    if (!li) {
+      const f = OZ.d_floor,
+        st = OZ.d_stone;
+      if (f.width && st.width) {
+        for (let x = 0; x < b; x += 300) for (let y = GY + 14; y < GY + 300; y += 80) pic(st, x, y, 301, 81);
+        for (let x = 0; x < b; x += 300) pic(f, x, GY - 2, 301, 20);
+        const q = g.createLinearGradient(0, GY + 18, 0, GY + 150);
+        q.addColorStop(0, '#2a153000');
+        q.addColorStop(1, '#2a1530cc');
+        g.fillStyle = q;
+        g.fillRect(a, GY + 18, b - a, 300);
+      }
+      g.restore();
+      ozTerrace(a, b);
+      continue;
+    }
+    if (li === 2) {
+      const f = OZ.r_floor,
+        win = OZ.r_window;
+      g.fillStyle = '#1d1a3a';
+      g.fillRect(a, GY + 60, b - a, 300);
+      if (win.width) for (let x = a + 12; x < b - 20; x += 96) for (let y = GY + 70; y < GY + 260; y += 70) pic(win, x, y, 76, 58);
+      if (f.width) for (let x = a; x < b; x += 200) pic(f, x, GY - 3, 201, 66);
+      g.fillStyle = '#14104255';
+      g.fillRect(a, GY - 3, b - a, 300);
+      g.restore();
+      ozRoof(a, b);
+      continue;
+    }
     const im = OZ.ground;
     if (im.width) {
       const sy = im.height * 0.55,
