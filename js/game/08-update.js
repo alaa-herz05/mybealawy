@@ -14,7 +14,7 @@ function step(dt) {
     piano.t += dt;
     piano.left -= dt;
     noteT -= dt;
-    if (l || r || K.jump || K.tjump || K.down || K.tdown || jq > 0 || piano.left <= 0) stopPiano();
+    if (l || r || K.jump || K.tjump || K.down || K.tdown || jq > 0 || music.ended || piano.left <= -3) stopPiano();
     else {
       if (noteT < 0) {
         noteT = 0.22;

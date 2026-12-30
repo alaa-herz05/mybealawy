@@ -467,17 +467,9 @@ function draw() {
       drawPk();
     } else if (piano && pia.width) {
       g.imageSmoothingEnabled = true;
-      g.drawImage(
-        pia,
-        (Math.floor(piano.t * 8) % 16) * 170,
-        outfit * 160,
-        170,
-        160,
-        p.x - 30,
-        p.y - 80,
-        88,
-        83,
-      );
+      // 20 فريم لكل زي، ومثبتة على الأورغ حتى لا تهتز
+      const k = 0.26;
+      g.drawImage(pia, (Math.floor(piano.t * 9) % 20) * 260, outfit * 260, 260, 260, p.x - 146 * k, p.y + 3 - 256 * k, 260 * k, 260 * k);
       g.imageSmoothingEnabled = false;
     } else {
       g.save();
@@ -504,7 +496,7 @@ function draw() {
   }
   {
     const b = $('#piano'),
-      v = piano && !piano.auto ? Math.ceil(piano.left) : Math.ceil(pcd),
+      v = piano ? 0 : Math.ceil(pcd), // بدون عداد أثناء العزف
       txt = v ? String(v) : I('piano');
     if (b.dataset.v !== String(v)) {
       b.dataset.v = v;
