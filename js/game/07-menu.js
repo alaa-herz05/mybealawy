@@ -4,13 +4,14 @@ function load(i) {
   beamT = 0;
   scd = 0;
   spT = 0;
-  hts = HT[i].slice();
   piano = null;
   pcd = 0;
   cp = 0;
   cpT = 0;
   li = i;
   L = lv()[i];
+  hts = (L.hts || HT[i]).slice();
+  dwarfReset();
   stars = [];
   shots = [];
   if (!L.boss)
@@ -23,7 +24,7 @@ function load(i) {
     b: x + r,
     d: 1,
     y: GY - 24,
-    hp: DF.hp,
+    hp: world === 1 ? 3 : DF.hp,
     cd: 1.5 / DF.s,
     at: 0,
     inv: 0,
@@ -186,6 +187,7 @@ function hurt(fell) {
     return;
   }
   shots = [];
+  haz = [];
   lives--;
   beep(150, 0.35, 0.12, 'sawtooth');
   if (lives < 1) {

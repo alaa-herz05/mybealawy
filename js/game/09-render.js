@@ -306,7 +306,7 @@ function draw() {
     circle('#ff9bb855', x, Y, 17);
     heart(x, Y, 9 + Math.sin(t * 6));
   }
-  for (const c of CP[li]) {
+  for (const c of L.cp || CP[li]) {
     const ok = cp >= c;
     box('#2c1650', c - 3, GY - 64, 6, 64);
     box('#ffd65a', c - 1, GY - 63, 2, 62);
@@ -350,6 +350,7 @@ function draw() {
     for (let i = 0; i < DF.hp; i++)
       circle(i < f.hp ? '#ff4f6d' : '#ffffff77', f.x - (DF.hp - 1) * 6 + i * 12, f.y - 50, 4);
   }
+  if (world === 1) dwarfFx();
   for (const [x, y] of stars) {
     const Y = y + Math.sin(t * 4 + x) * 3;
     circle('#fff7a855', x, Y, 16);
@@ -532,6 +533,12 @@ function draw() {
       u.innerHTML = `${I('heart')} ${lives} ${I('star')} ${score} <b>${li + 1}/4</b>`;
     }
   }
+  if (world === 1 && p.sleepy > 0) {
+    g.font = 'bold 16px sans-serif';
+    g.textAlign = 'center';
+    g.fillStyle = '#d8f0ff';
+    g.fillText('Zz', p.x + Math.sin(t * 4) * 6, p.y - 74);
+  }
   if (world) iceSnow();
   if (boss && world) iceHud();
   else if (boss) {
@@ -564,6 +571,7 @@ function loop(ms) {
     acc += d;
     while (acc >= 1 / 60 && state === 'play') {
       step(1 / 60);
+      dfx = dfx.filter((q) => (q.l -= 1 / 60) > 0);
       parts = parts.filter((q) => (q.l -= 1 / 60) > 0);
       for (const q of parts) {
         q.x += q.vx / 60;

@@ -77,6 +77,8 @@ function startPiano(auto) {
   if (state !== 'play' || piano || !p.on || p.hurt > 0 || (!auto && pcd > 0)) return;
   riding = false;
   shots = [];
+  dwarfReset();
+  foes.forEach((f) => (f.at = 0));
   p.vx = 0;
   p.inv = 0;
   p.an = 'idle';

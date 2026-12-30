@@ -1,5 +1,4 @@
-let world = 0,
-  IL = null;
+let world = 0;
 try {
   world = Math.min(3, +localStorage.getItem('world') || 0);
 } catch {}
@@ -9,7 +8,6 @@ for (const n of [
   'boss',
   'ball',
   'spear',
-  'foes',
   'wall',
   'plats',
   'ground',
@@ -22,14 +20,7 @@ for (const n of [
 function lv() {
   if (!world) return LV;
   if (world > 1) return ozLV();
-  return (
-    IL ||
-    (IL = LV.map((l, i) => ({
-      ...l,
-      name: ['بوابة الثلج', 'غروب الجليد', 'ليلة النجوم', 'قتال الزعيم علاوي'][i],
-      foe: l.foe.map(([k, x, r], j) => [(i + j) % 4, x, r]),
-    })))
-  );
+  return dwarfLV();
 }
 function markWorld() {
   document.querySelectorAll('[data-w]').forEach((b) => {
@@ -65,29 +56,26 @@ function glow(x, y, r, c) {
 }
 function iceBG() {
   if (world > 1) return ozBG();
-  const im = IM.bg;
+  const im = IM.bg,
+    top = -(H - 360);
+  box('#0c1a78', 0, top - 300, W, H + 300);
   if (!im.width) return;
-  const dh = 400,
+  const dh = GY + 16,
     dw = (dh * im.width) / im.height,
-    off = cam * 0.3;
+    off = cam * 0.22;
   smooth(() => {
     for (let i = Math.floor(off / dw); i * dw - off < W; i++) {
       g.save();
-      g.translate(i * dw - off, GY + 20 - (dh * 790) / 941);
+      g.translate(i * dw - off, 0);
       if (i & 1) {
         g.translate(dw, 0);
         g.scale(-1, 1);
       }
-      g.drawImage(im, 0, 0, im.width, 790, 0, 0, dw + 1, (dh * 790) / 941);
+      g.drawImage(im, 0, 0, dw + 1, dh);
       g.restore();
     }
-    for (let i = 0; i < 4; i++) {
-      g.save();
-      g.translate((i * 230 + Math.sin(t * 0.4 + i) * 60) % W, 30);
-      g.scale(1, 0.35);
-      glow(0, 0, 130, i % 2 ? '#5fffe033' : '#9a6bff33');
-      g.restore();
-    }
+    // ضباب خفيف يفصل الخلفية عن المنصات الحقيقية
+    box('#1b2f8a24', 0, 0, W, dh);
   });
 }
 function iceGround() {
@@ -98,7 +86,12 @@ function iceGround() {
     g.rect(a, GY - 8, b - a, 600);
     g.clip();
     box('#2d4fb0', a, GY + 30, b - a, 500);
-    for (let x = a + 12; x < b; x += 38) circle('#4a78d6', x, GY + 62 + ((x * 7) % 40), 8 + (x % 6));
+    if (b < cam - 40 || a > cam + W + 40) {
+      g.restore();
+      continue;
+    }
+    for (let x = a + 12; x < b; x += 38)
+      if (x > cam - 40 && x < cam + W + 40) circle('#4a78d6', x, GY + 62 + ((x * 7) % 40), 8 + (x % 6));
     const w = 520;
     if (IM.ground.width)
       smooth(() => {
@@ -140,45 +133,10 @@ function iceSnow() {
 }
 function iceFoe(f) {
   if (world > 1) return ozFoe(f);
-  if (!IM.foes.width) return;
-  const walk = [6, 5, 6, 6][f.k],
-    atk = [
-      [6, 7],
-      [6, 7, 8],
-      [6, 7],
-      [6, 8],
-    ][f.k],
-    n = piano
-      ? 0
-      : f.at > 0
-        ? atk[Math.min(atk.length - 1, Math.floor((f.at / 0.9) * atk.length))]
-        : Math.floor(t * (f.k === 3 ? 7 : 10) + f.a) % walk;
-  g.fillStyle = '#14306055';
-  g.beginPath();
-  g.ellipse(f.x, GY, 22, 5, 0, 0, 7);
-  g.fill();
-  g.save();
-  g.translate(f.x, GY + 2);
-  g.scale(f.d, piano ? 1 + Math.sin(t * 2) * 0.04 : 1);
-  if (f.inv > 0 && Math.floor(t * 16) % 2) g.globalAlpha = 0.4;
-  smooth(() => g.drawImage(IM.foes, n * 240, f.k * 180, 240, 180, -52, -77, 103, 77));
-  g.restore();
-  for (let i = 0; i < DF.hp; i++)
-    circle(i < f.hp ? '#ff4f6d' : '#ffffff77', f.x - (DF.hp - 1) * 6 + i * 12, GY - 72, 4);
+  dwarfDraw(f);
 }
 function iceFoeShot(f) {
   if (world > 1) return ozFoeShot(f);
-  const d = f.d,
-    v = DF.s;
-  shots.push({
-    x: f.x + d * 30,
-    y: f.k % 2 ? GY - 14 : GY - 28,
-    v: d * [210, 150, 190, 170][f.k] * v,
-    foe: 1,
-    ic: ['pen', 'claw', 'snow', 'spike'][f.k],
-    l: f.k === 1 ? 0.6 : 2,
-  });
-  beep(f.k === 3 ? 120 : 420, 0.12, 0.06);
 }
 function iceShot(s) {
   if (world > 1) return ozShot(s);
@@ -188,9 +146,16 @@ function iceShot(s) {
   g.scale(d, 1);
   smooth(() => {
     glow(0, 0, 24, '#9fe4ff99');
-    if (s.ic === 'pen') g.drawImage(IM.foes, 8 * 240, 0, 240, 180, -52, -52, 103, 77);
-    else if (s.ic === 'snow') g.drawImage(IM.foes, 8 * 240, 360, 240, 180, -52, -52, 103, 77);
-    else if (s.ic === 'spike') g.drawImage(IM.foes, 7 * 240, 540, 240, 180, -36, -40, 72, 54);
+    if (s.ic === 'spike') {
+      g.fillStyle = '#dff6ff';
+      g.beginPath();
+      g.moveTo(-18, 10);
+      g.lineTo(-2, -22);
+      g.lineTo(6, -4);
+      g.lineTo(18, -14);
+      g.lineTo(16, 10);
+      g.fill();
+    }
     else if (s.ic === 'ball') g.drawImage(IM.ball, -55, -25, 80, 50);
     else if (s.ic === 'spear') g.drawImage(IM.spear, -80, -22, 103, 45);
     else {
@@ -333,7 +298,8 @@ function iceHud() {
 function mood(oy) {
   const sunset = li === 1 && world < 2,
     night = world === 1 && li === 2;
-  if (!sunset && !night) return;
+  // خلفية مملكة الثلج الجديدة تظهر بألوانها الأصلية
+  if (world === 1 || (!sunset && !night)) return;
   g.save();
   const q = g.createLinearGradient(0, -oy, 0, GY + 20);
   (sunset

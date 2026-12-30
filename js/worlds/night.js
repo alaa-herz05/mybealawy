@@ -2,7 +2,7 @@ let uni1 = 0;
 try {
   uni1 = +localStorage.getItem('uni') === 1 ? 1 : 0;
 } catch {}
-const NI = [0, 1, 2].map((i) => Object.assign(new Image(), { src: `assets/images/night/night${i}.png` })),
+const NI = [0, 1, 2, 3].map((i) => Object.assign(new Image(), { src: `assets/images/night/night${i}.png` })),
   NP = Object.assign(new Image(), { src: 'assets/images/night/night_plate.png' });
 function markUni() {
   document.querySelectorAll('[data-u]').forEach((b) => {
@@ -26,7 +26,7 @@ document.querySelectorAll('[data-u]').forEach(
 );
 markUni();
 const charging = () => uni1 === 1 && riding && !pk && Math.abs(p.vx) > 250 && !(p.hurt > 0);
-const NR = [0, 1, 2].map((i) =>
+const NR = [0, 1, 2, 3].map((i) =>
   Object.assign(new Image(), { src: `assets/images/characters/gallop${i}.png` }),
 );
 let dieAt = 0;

@@ -261,13 +261,7 @@
       </div>
     </header>
     <nav id="wear" aria-label="الأزياء">
-      <button data-o="0" aria-label="الزي البنفسجي">
-        <img src="assets/images/characters/hero.png" alt="" /></button
-      ><button data-o="1" aria-label="الفستان الأحمر">
-        <img src="assets/images/characters/hero1.png" alt="" /></button
-      ><button data-o="2" aria-label="فستان الورود">
-        <img src="assets/images/characters/hero2.png" alt="" /></button
-      ><button id="piano" aria-label="عزف البيانو">
+      <button id="piano" aria-label="عزف البيانو">
         <svg class="ic" aria-hidden="true"><use href="#i-piano" /></svg>
       </button>
     </nav>
@@ -322,6 +316,8 @@
           <div id="dots"></div>
         </div>
         <p id="msg">اجمعي النجوم ووصلي للقصر</p>
+        <div id="pauseWear"><b>تغيير الزي</b><p><button data-o="0" aria-label="الزي البنفسجي"><img src="assets/images/characters/hero.png" alt="" /></button><button data-o="1" aria-label="الفستان الأحمر"><img src="assets/images/characters/hero1.png" alt="" /></button><button data-o="2" aria-label="فستان الورود"><img src="assets/images/characters/hero2.png" alt="" /></button><button data-o="3" aria-label="فستان سنو وايت"><img src="assets/images/characters/hero_sw.png" alt="" /></button></p></div>
+
         <p class="row" id="worlds" dir="rtl" aria-label="اختيار الخريطة">
           <button data-w="0"><span>١. الحديقة السحرية</span></button
           ><button data-w="1"><span>٢. مملكة الثلج</span></button
@@ -366,7 +362,9 @@
           ><button data-o="2" aria-label="فستان الورود">
             <img src="assets/images/characters/hero2.png" alt="" />
           </button>
-        </p>
+        <button data-o="3" aria-label="فستان سنو وايت">
+            <img src="assets/images/characters/hero_sw.png" alt="" /></button
+          ></p>
               <p class="row" id="unis" dir="rtl" aria-label="الينيكورن">
           <button data-u="0"><img src="assets/images/characters/uni0.png" alt="" /><span>الأبيض</span></button
           ><button data-u="1">
@@ -399,6 +397,7 @@
       <button id="skip">كمّلي بالطول</button>
     </section>
     <script src="js/worlds/ice.js"></script>
+    <script src="js/worlds/dwarfs.js"></script>
     <script src="js/worlds/oz.js"></script>
     <script src="js/worlds/night.js"></script>
     <script src="js/worlds/room.js"></script>

@@ -36,7 +36,7 @@ function step(dt) {
   );
   p.crouch = !p.climb && p.on && !h && (!!(K.down || K.tdown) || under);
   const dir = (r ? 1 : 0) - (l ? 1 : 0),
-    sp = p.crouch ? 70 : riding ? (run ? 310 : 210) : run ? 250 : 150;
+    sp = (p.crouch ? 70 : riding ? (run ? 310 : 210) : run ? 250 : 150) * (world === 1 && p.sleepy > 0 ? 0.5 : 1);
   if (!h) {
     p.vx += (dir * sp - p.vx) * Math.min(1, dt * 14);
     if (dir) p.f = dir;
@@ -136,7 +136,7 @@ function step(dt) {
     landT = 0.14;
   }
   cpT -= dt;
-  for (const c of CP[li])
+  for (const c of L.cp || CP[li])
     if (c > cp && p.x >= c && p.on) {
       cp = c;
       cpT = 2;
@@ -202,7 +202,14 @@ function step(dt) {
   shotStep(dt);
   if (state !== 'play') return;
   if (p.y > GY + 140) return hurt(true);
+  if (world === 1) hazardStep(dt);
+  if (state !== 'play') return;
   for (const f of foes) {
+    if (world === 1) {
+      dwarfStep(f, dt);
+      if (state !== 'play') return;
+      continue;
+    }
     if (f.dead) continue;
     f.cd -= dt;
     f.inv -= dt;

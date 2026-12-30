@@ -1188,11 +1188,22 @@ section#menu #people #closet button, section#menu #people #unis button { flex: 1
 #people .soon { opacity: 0.6; font-size: 13px; }
 #people #peopleOk { margin-top: 8px; min-width: 130px; }
 
-/* صورة خريطة الكوفي تظهر كاملة */
-#maps #worlds button[data-w='2'],
-section#menu #worlds button[data-w='2'] {
-  --b: url(../assets/images/cafe-oz/oz_thumb.jpg);
-  background-size: contain;
-  background-repeat: no-repeat;
-  background-color: #6f9fe6;
-}
+
+
+/* تغيير الزي من الإيقاف المؤقت فقط */
+#pauseWear { display: none; width: 100%; text-align: center; color: #3c1a78; }
+section#menu[data-mode='pause'] #pauseWear { display: block; }
+body.pk #pauseWear { display: none !important; }
+#pauseWear p { display: flex; justify-content: center; gap: 8px; margin: 4px 0 0; }
+section#menu #pauseWear button { width: 58px; height: 66px; padding: 3px; }
+#pauseWear img { height: 56px; max-width: 100%; object-fit: contain; }
+/* بطاقات الخرائط بالعرض حتى تظهر كل خلفية كاملة */
+#maps #worlds, section#menu #worlds { display: grid !important; grid-template-columns: 1fr 1fr; gap: 10px; width: min(620px, 92vw, 128vh); margin-inline: auto; }
+#worlds button { width: 100%; height: auto !important; aspect-ratio: 16 / 9; min-height: 0; background-size: 100% 100% !important; }
+#worlds[hidden] { display: none !important; }
+/* أولوية أعلى: كل بطاقات الخرائط 16:9 وتتسع لها الشاشة */
+#maps #worlds { width: min(620px, 92vw, 112vh) !important; grid-template-columns: 1fr 1fr !important; grid-auto-rows: max-content; }
+#maps #worlds button { aspect-ratio: 16 / 9 !important; height: auto !important; min-height: 0 !important; flex: none; }
+#maps #worlds span { font-size: clamp(11px, 3.4vh, 16px); padding: 3px; }
+/* صورة كوفي OZ الأصلية كاملة */
+#maps #worlds button[data-w='2'] { --b: url(../assets/images/cafe-oz/oz_thumb.jpg) !important; }

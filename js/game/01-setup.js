@@ -55,7 +55,8 @@ function play() {
     return;
   }
   music.loop = true;
-  const s = world === 3 ? `assets/audio/room_${li + 1}.mp3` : TR[li];
+  // مملكة الثلج وغرفة الأحلام تستخدمان نفس الأغاني
+  const s = world === 3 || world === 1 ? `assets/audio/room_${li + 1}.mp3` : TR[li];
   if (!music.src.endsWith(s)) music.src = s;
   music.muted = mute;
   music.play().catch(() => {});
@@ -86,7 +87,8 @@ const bg = new Image();
 bg.src = 'assets/images/garden/bg.jpg';
 const bimg = new Image();
 bimg.src = 'assets/images/garden/boss.png';
-const SH = [img, new Image(), new Image()];
+const SH = [img, new Image(), new Image(), new Image()];
+SH[3].src = 'assets/images/characters/sprites3.png';
 SH[1].src = 'assets/images/characters/sprites1.png';
 SH[2].src = 'assets/images/characters/sprites2.png';
 const BN = {
@@ -119,6 +121,7 @@ function wear(n) {
     'assets/images/characters/hero.png',
     'assets/images/characters/hero1.png',
     'assets/images/characters/hero2.png',
+    'assets/images/characters/hero_sw.png',
   ][n];
   document.querySelectorAll('[data-o]').forEach((b) => {
     b.classList.toggle('sel', +b.dataset.o === n);
@@ -137,7 +140,8 @@ document.querySelectorAll('[data-o]').forEach(
 
 const fimg = new Image();
 fimg.src = 'assets/images/garden/foes.png';
-const RS = [uni, new Image(), new Image()];
+const RS = [uni, new Image(), new Image(), new Image()];
+RS[3].src = 'assets/images/characters/ride3.png';
 RS[1].src = 'assets/images/characters/ride1.png';
 RS[2].src = 'assets/images/characters/ride2.png';
 const rb = (dn, sl) => ({
@@ -152,7 +156,7 @@ const rb = (dn, sl) => ({
   sleep: [sl, 3],
   win: [seq(4, 0, 6), 10],
 });
-const RO = [null, rb([4, 0], seq(4, 8, 10)), rb([3, 6], seq(3, 7, 10))];
+const RO = [null, rb([4, 0], seq(4, 8, 10)), rb([3, 6], seq(3, 7, 10)), rb([4, 8], seq(4, 6, 10))];
 function sweep(a, b, d, v = 0.22, type = 'square', at = 0) {
   if (!ac || mute) return;
   const o = ac.createOscillator(),

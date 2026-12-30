@@ -153,7 +153,7 @@ function shotStep(dt) {
   for (const s of shots) {
     s.x += s.v * dt;
     if (s.pump) {
-      for (const f of foes)
+      for (const f of world === 1 ? [] : foes)
         if (!f.dead && !s.hits.has(f) && Math.abs(f.x - s.x) < 36 && Math.abs(s.y - f.y) < 55) {
           s.hits.add(f);
           f.hp = 0;
@@ -194,7 +194,7 @@ function shotStep(dt) {
         if (!(p.roll > 0)) hurt(false);
       }
     } else {
-      for (const f of foes)
+      for (const f of world === 1 ? [] : foes)
         if (!s.dead && !f.dead && Math.abs(f.x - s.x) < 24 && Math.abs(s.y - f.y) < 42) {
           s.dead = 1;
           f.hp--;

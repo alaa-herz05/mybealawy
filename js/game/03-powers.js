@@ -40,6 +40,7 @@ function setWho(n) {
         'assets/images/characters/hero.png',
         'assets/images/characters/hero1.png',
         'assets/images/characters/hero2.png',
+        'assets/images/characters/hero_sw.png',
       ][outfit];
   document.querySelectorAll('[data-c]').forEach((b) => {
     b.classList.toggle('sel', +b.dataset.c === n);
@@ -243,7 +244,7 @@ function newFrame() {
     f = landT > 0.07 ? 6 : 7;
   } else if (an === 'walk' || an === 'run') {
     r = 0;
-    f = Math.floor(T * (an === 'run' ? 15 : 9)) % (o ? 9 : 8);
+    f = Math.floor(T * (an === 'run' ? 15 : 9)) % (o === 1 || o === 2 ? 9 : 8);
   } else {
     r = 3;
     f = lp(8, 6);
@@ -274,11 +275,16 @@ function beamStep(dt) {
     ahead = (x) => (x - p.x) * beamDir > 0 && Math.abs(x - p.x) < 560;
   for (const f of foes)
     if (!f.dead && ahead(f.x) && Math.abs(f.y - y) < 70) {
+      if (world === 1) {
+        dwarfHit(f, 2, beamDir);
+        continue;
+      }
       f.dead = 1;
       score += 50;
       burst(f.x, f.y, 20);
     }
   for (const s of shots) if (s.foe && ahead(s.x) && Math.abs(s.y - y) < 60) s.dead = 1;
+  if (world === 1) haz = haz.filter((q) => !(ahead(q.x) && Math.abs(q.y - y) < 70));
   if (!beamHit && boss && boss.hp > 0 && ahead(boss.x) && Math.abs(boss.y - 45 - y) < 80) {
     beamHit = true;
     boss.hp = Math.max(0, boss.hp - 3);
