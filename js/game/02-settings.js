@@ -61,10 +61,10 @@ function leaves(x, y, n, f) {
 let cp = 0,
   cpT = 0;
 const CP = [[1480, 2360], [1720, 2780], [1890, 3270], []];
-// أغاني العزف بالتناوب: [الملف، المدة بالثواني]
+// أغاني العزف: تبدأ بواحدة عشوائياً، وكلما انتهت تشتغل الثانية
 const SONGS = [
     ['assets/audio/maybealawyy_5.mp3', 45.01],
-    ['assets/audio/maybealawyy_4.mp4', 27.46],
+    ['assets/audio/maybealawyy_6.mp3', 204.76],
   ],
   pia = new Image();
 let song = 0;
@@ -82,8 +82,8 @@ function startPiano(auto) {
   p.vx = 0;
   p.inv = 0;
   p.an = 'idle';
+  song = Math.floor(Math.random() * SONGS.length);
   const [file, length] = SONGS[song];
-  song = (song + 1) % SONGS.length;
   piano = { auto, t: 0, left: length, src: music.src, at: music.currentTime };
   music.src = file;
   music.loop = false;
@@ -93,6 +93,11 @@ function startPiano(auto) {
     boss.y = GY;
     boss.an = 'idle';
   }
+}
+function nextSong() {
+  song = (song + 1) % SONGS.length;
+  [music.src, piano.left] = SONGS[song];
+  music.play().catch(() => {});
 }
 function stopPiano() {
   if (!piano) return;

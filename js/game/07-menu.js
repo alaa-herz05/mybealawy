@@ -206,7 +206,7 @@ function hurt(fell) {
 const hurtBox = () => ({
   l: p.x - (riding ? 18 : 11),
   r: p.x + (riding ? 18 : 11),
-  t: p.y - (p.crouch ? 38 : riding ? 70 : 58),
+  t: p.y - (p.crouch ? 38 : riding && outfit !== 3 ? 70 : 58),
   b: p.y,
 });
 

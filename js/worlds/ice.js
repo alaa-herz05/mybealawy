@@ -60,8 +60,10 @@ function iceBG() {
     top = -(H - 360);
   box('#0c1a78', 0, top - 300, W, H + 300);
   if (!im.width) return;
-  const dh = GY + 16,
-    dw = (dh * im.width) / im.height,
+  // إذا كانت الصورة كاملة بأرضيتها نقصّ الأرضية حتى لا تظهر أرضيتان
+  const sh = im.height / im.width > 0.52 ? Math.round(im.height * 0.854) : im.height,
+    dh = GY + 16,
+    dw = (dh * im.width) / sh,
     off = cam * 0.22;
   smooth(() => {
     for (let i = Math.floor(off / dw); i * dw - off < W; i++) {
@@ -71,7 +73,7 @@ function iceBG() {
         g.translate(dw, 0);
         g.scale(-1, 1);
       }
-      g.drawImage(im, 0, 0, dw + 1, dh);
+      g.drawImage(im, 0, 0, im.width, sh, 0, 0, dw + 1, dh);
       g.restore();
     }
     // ضباب خفيف يفصل الخلفية عن المنصات الحقيقية

@@ -14,7 +14,7 @@ function step(dt) {
     piano.t += dt;
     piano.left -= dt;
     noteT -= dt;
-    if (l || r || K.jump || K.tjump || K.down || K.tdown || jq > 0 || music.ended || piano.left <= -3) stopPiano();
+    if (l || r || K.jump || K.tjump || K.down || K.tdown || jq > 0) stopPiano();
     else {
       if (noteT < 0) {
         noteT = 0.22;
@@ -31,6 +31,8 @@ function step(dt) {
       return;
     }
   }
+  // المسافة المقطوعة تحدد فريم المشي فلا تنزلق القدمان
+  p.dist = (p.dist || 0) + Math.abs(p.vx) * dt;
   const under = L.beam.some(
     ([x, w]) => p.x + (riding ? 18 : 11) > x && p.x - (riding ? 18 : 11) < x + w && p.y > GY - 46,
   );

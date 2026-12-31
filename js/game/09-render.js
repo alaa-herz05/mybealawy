@@ -1,4 +1,42 @@
 // الرسم والتشغيل
+// صورة محمّلة وصالحة للرسم (الصورة الفاشلة تكسر drawImage)
+const ready = (im) => !!im && im.complete && im.naturalWidth > 0;
+const STILL = ['hero', 'hero1', 'hero2', 'hero_sw', 'hero3'].map((n) =>
+  Object.assign(new Image(), { src: `assets/images/characters/${n}.png` }),
+);
+function drawStill(i) {
+  const im = ready(STILL[i]) ? STILL[i] : STILL.find(ready);
+  if (!im) return;
+  const h = 66,
+    w = (h * im.naturalWidth) / im.naturalHeight;
+  g.imageSmoothingEnabled = true;
+  g.drawImage(im, -w / 2, -h, w, h);
+  g.imageSmoothingEnabled = false;
+}
+// الزي المتحرك، وإذا لم يتحمّل فالصفحة البديلة، ثم صورة ثابتة لنفس الزي
+function drawHero(cf, d) {
+  const nf = newFrame(),
+    sheet = riding ? RS[outfit] : SH[outfit];
+  if (nf && ready(nf[0])) {
+    const [im, sx, sy, sw, dd] = nf;
+    g.imageSmoothingEnabled = true;
+    g.drawImage(im, sx, sy, sw, sw, -dd / 2, -dd, dd, dd);
+    g.imageSmoothingEnabled = false;
+  } else if (ready(sheet)) g.drawImage(sheet, cf[1] * 140, cf[0] * 140, 140, 140, -d / 2, -d, d, d);
+  else drawStill(outfit);
+}
+// إعادة محاولة تحميل صور الشخصيات إذا انقطع الاتصال
+for (const im of [...SH, ...RS, ...STILL, gim, rim, pum, pia, thr]) {
+  let n = 0;
+  const retry = () => {
+    if (n++ < 5) {
+      const src = im.src.split('?')[0];
+      setTimeout(() => (im.src = src + '?retry=' + n), n * 1500);
+    }
+  };
+  im.addEventListener('error', retry);
+  if (im.complete && !im.naturalWidth && im.src) retry();
+}
 function box(c, x, y, w, h) {
   g.fillStyle = c;
   g.fillRect(x, y, w, h);
@@ -463,7 +501,8 @@ function draw() {
     (!(p.inv > 0 && p.hurt <= 0 && Math.floor(t * 12) % 2) && img.complete)
   ) {
     const d = riding ? 96 : 84;
-    if (nightDraw()) {
+    if (drawAlawy()) {
+    } else if (nightDraw()) {
     } else if (pk) {
       drawPk();
     } else if (piano && pia.width) {
@@ -484,14 +523,7 @@ function draw() {
       g.scale(p.f, 1);
       const cf =
         p.an === 'climb' ? [outfit ? 5 : 7, (outfit ? 6 : 8) + (Math.floor(p.ct || 0) % 4)] : [row, col];
-      const nf = newFrame();
-      if (nf && nf[0].complete) {
-        const [im, sx, sy, sw, dd] = nf;
-        g.imageSmoothingEnabled = true;
-        g.drawImage(im, sx, sy, sw, sw, -dd / 2, -dd, dd, dd);
-        g.imageSmoothingEnabled = false;
-      } else
-        g.drawImage(riding ? RS[outfit] : SH[outfit], cf[1] * 140, cf[0] * 140, 140, 140, -d / 2, -d, d, d);
+      drawHero(cf, d);
       g.restore();
     }
   }

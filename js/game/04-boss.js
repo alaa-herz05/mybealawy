@@ -61,13 +61,13 @@ function fire() {
   for (let i = 0; i < 8; i++)
     parts.push({
       x: p.x + p.f * 34,
-      y: p.y - (p.crouch ? 28 : 52),
+      y: p.y - muzzle(),
       vx: p.f * (40 + Math.random() * 90),
       vy: Math.random() * 90 - 45,
       l: 0.25,
       c: i % 2 ? '#f0ccff' : '#8a3cff',
     });
-  shots.push({ x: p.x + p.f * 34, y: p.y - (p.crouch ? 28 : 52), v: p.f * 520 });
+  shots.push({ x: p.x + p.f * 34, y: p.y - muzzle(), v: p.f * 520 });
   sweep(1900, 240, 0.17, 0.18, 'sawtooth'), sweep(2600, 700, 0.1, 0.1);
 }
 function pianoWall(im, x, y, w, bot) {

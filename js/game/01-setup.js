@@ -43,6 +43,12 @@ function burst(x, y, n) {
 const music = new Audio();
 music.loop = true;
 music.volume = 0.6;
+// احتياط لبعض المتصفحات: إذا انتهت الأغنية تبدأ من جديد
+music.addEventListener('ended', () => {
+  if (piano) return nextSong();
+  music.currentTime = 0;
+  music.play().catch(() => {});
+});
 const TR = [
   'assets/audio/maybealawyy_1.mp3',
   'assets/audio/maybealawyy_2.mp3',

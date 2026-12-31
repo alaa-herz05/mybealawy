@@ -155,6 +155,11 @@ function drawPk() {
   g.save();
   g.translate(p.x, p.y + 3);
   g.scale(p.f, 1);
+  if (!ready(pum)) {
+    drawStill(4);
+    g.restore();
+    return;
+  }
   g.imageSmoothingEnabled = true;
   g.drawImage(pum, f * 240, r * 190, 240, 190, -50, -79, 100, 79);
   g.imageSmoothingEnabled = false;
@@ -336,8 +341,8 @@ function orb(x, y, k) {
 function drawBeam() {
   if (beamT <= 0) return;
   const d = beamDir,
-    x = p.x + d * 36,
-    y = p.y - 52;
+    x = p.x + d * (outfit === 3 ? 28 : 36),
+    y = p.y - muzzle();
   g.imageSmoothingEnabled = true;
   if (beamT > 0.45) {
     orb(x, y, Math.min(1, (0.75 - beamT) / 0.3));
