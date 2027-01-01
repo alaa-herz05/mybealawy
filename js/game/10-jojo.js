@@ -19,26 +19,150 @@ function jojoThrow() {
   shots.push({ x: p.x + p.f * 24, y: p.y - (p.crouch ? 22 : 36), v: p.f * 430, rose: jjRose, born: t });
   beep(700 + jjRose * 120, 0.12, 0.08, 'triangle');
 }
+// شلال الورد: يتدفق من يديها، يقوّس لفوق ثم ينسكب على الأرض
+let FL = null;
+const CAST = 2.5,
+  REACH = 640;
 function jojoBurst() {
   if (state !== 'play' || scd > 0 || p.hurt > 0) return;
   stopPiano();
   scd = 8;
-  spT = 1.1;
+  spT = CAST;
   p.cast = 0;
+  FL = null;
   sweep(260, 1200, 0.5, 0.2, 'triangle');
 }
-// يُطلق الانفجار في منتصف حركة الإلقاء
+// مسار الشلال حسب البعد عن اليد
+function fallY(x) {
+  const k = x / REACH,
+    drop = Math.max(0, (k - 0.55) / 0.45);
+  return FL.y - Math.sin(Math.min(1, k / 0.7) * Math.PI) * 34 + drop * drop * (p.y - 14 - FL.y) + Math.sin(x * 0.022 - FL.a * 11) * 7 * Math.min(1, x / 90);
+}
+const fallW = (x) => 9 + 30 * Math.min(1, x / 260);
+const jrnd = (i, k) => {
+  const v = Math.sin(i * 127.1 + k * 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
 function jojoStep(dt) {
-  if (p.cast === undefined) return;
-  p.cast += dt;
-  if (p.hurt > 0) p.cast = undefined;
-  else if (p.cast >= 0.55) {
-    p.cast = undefined;
-    shots.push({ x: p.x + p.f * 50, y: p.y - 32, v: p.f * 300, pump: 1, l: 1.9, hits: new Set(), rose: -1, born: t, x0: p.x + p.f * 50 });
-    burst(p.x + p.f * 30, p.y - 32, 22);
-    shake = 0.3;
-    sweep(1200, 200, 0.6, 0.25, 'sawtooth');
+  $('#pad .power').style.setProperty('--c', `${Math.round((1 - scd / 8) * 100)}%`);
+  if (p.cast !== undefined) {
+    p.cast += dt;
+    if (p.hurt > 0) p.cast = undefined;
+    else if (p.cast >= 0.5) {
+      p.cast = undefined;
+      FL = { a: 0, d: p.f, x: p.x, y: p.y - 32, head: 0, tail: 0, hits: new Set() };
+      shake = 0.35;
+      sweep(1200, 200, 0.9, 0.25, 'sawtooth');
+    }
   }
+  if (!FL) return;
+  FL.a += dt;
+  if (spT <= 0) return void (FL = null);
+  const d = FL.d;
+  FL.x = p.x + d * 26;
+  FL.y = p.y - 32;
+  FL.head = Math.min(REACH, FL.a * 820);
+  FL.tail = Math.max(0, (FL.a - 1.45) * 1200);
+  const inside = (x) => {
+    const r = (x - FL.x) * d;
+    return r > FL.tail - 20 && r < FL.head + 20;
+  };
+  for (const f of foes)
+    if (!f.dead && !FL.hits.has(f) && inside(f.x + (f.dx || 0)) && Math.abs(f.y - p.y) < 100) {
+      FL.hits.add(f);
+      if (world === 4) ringHit(f, 2, d);
+      else if (world === 1) dwarfHit(f, 2, d);
+      else {
+        f.dead = 1;
+        score += 50;
+      }
+      burst(f.x, f.y, 16);
+    }
+  for (const o of shots) if (o.foe && inside(o.x) && Math.abs(o.y - p.y + 35) < 80) o.dead = 1;
+  if (world === 1) haz = haz.filter((q) => !(inside(q.x) && Math.abs(q.y - p.y + 35) < 80));
+  if (world === 4 && li === 3 && AC && !FL.hits.has(AC) && inside(AC.x)) {
+    FL.hits.add(AC);
+    acBossHit(2, d);
+  }
+  if (boss && boss.hp > 0 && boss.inv <= 0 && !FL.hits.has(boss) && inside(boss.x) && Math.abs(boss.y - p.y) < 110) {
+    FL.hits.add(boss);
+    boss.hp = Math.max(0, boss.hp - 3);
+    boss.inv = 0.9;
+    boss.an = 'hurt';
+    boss.t = 0;
+    boss.cd = 0.4;
+    boss.y = GY;
+    score += 200;
+    shake = 0.4;
+    burst(boss.x, boss.y - 45, 26);
+  }
+}
+function jojoRose(i, x, y, z, rot) {
+  const r = JF.rose[i % 4];
+  g.save();
+  g.translate(x, y);
+  g.rotate(rot);
+  g.drawImage(JIM, r[0], r[1], r[2], r[3], -z / 2, -z / 2, z, z);
+  g.restore();
+}
+function jojoFall() {
+  if (!FL || spT <= 0 || !JIM.naturalWidth) return;
+  const { a, d, head, tail } = FL,
+    len = head - tail;
+  if (len < 4) return;
+  const X = (x) => FL.x + d * x;
+  g.save();
+  g.globalAlpha = Math.min(1, spT * 3);
+  const base = g.globalAlpha;
+  // طبقات الماء الوردي
+  for (const [c, m] of [['#ff9ccb55', 1.35], ['#ff5fa888', 0.95], ['#ffd0e6aa', 0.45]]) {
+    g.fillStyle = c;
+    g.beginPath();
+    const edge = (i, s) => {
+      const x = tail + (len * i) / 30,
+        w = fallW(x) * m * (1 + 0.16 * Math.sin(x * 0.05 - a * 16 + s * 2)) * Math.min(1, (head - x) / 40 + 0.35);
+      g.lineTo(X(x), fallY(x) + s * w);
+    };
+    for (let i = 0; i <= 30; i++) edge(i, -1);
+    for (let i = 30; i >= 0; i--) edge(i, 1);
+    g.fill();
+  }
+  // خطوط تدفق بيضاء
+  g.strokeStyle = '#ffffffcc';
+  g.lineWidth = 2;
+  g.lineCap = 'round';
+  for (let i = 0; i < 14; i++) {
+    const s = tail + ((jrnd(i, 1) * REACH + a * 760) % len),
+      o = jrnd(i, 2) * 1.6 - 0.8;
+    g.beginPath();
+    for (let j = 0; j < 5; j++) {
+      const x = Math.max(tail, s - j * 12);
+      g.lineTo(X(x), fallY(x) + o * fallW(x));
+    }
+    g.stroke();
+  }
+  // مئات الورود تجري مع التيار
+  for (let i = 0; i < 120; i++) {
+    const x = (jrnd(i, 3) * REACH + a * (330 + jrnd(i, 4) * 230)) % REACH;
+    if (x < tail || x > head) continue;
+    const z = (9 + jrnd(i, 5) * 15) * (0.55 + 0.45 * Math.min(1, x / 180));
+    jojoRose(i, X(x), fallY(x) + (jrnd(i, 6) * 2 - 1) * fallW(x), z, d * (a * (2 + jrnd(i, 7) * 5) + i));
+  }
+  // رأس الموجة ورشّة الورد عند المصب
+  if (tail < head - 30)
+    for (let i = 0; i < 34; i++) {
+      const q = (a * 2.2 + jrnd(i, 8)) % 1,
+        ang = jrnd(i, 9) * Math.PI,
+        v = 25 + jrnd(i, 10) * 55,
+        x = X(head) + Math.cos(ang) * v * q,
+        y = fallY(head) - Math.sin(ang) * v * 1.5 * q + 55 * q * q;
+      g.globalAlpha = base * (1 - q);
+      if (i % 3) circle(i % 2 ? '#fff' : '#ff4f8b', x, y, 1.5 + jrnd(i, 11) * 2.5);
+      else jojoRose(i, x, y, 10 + jrnd(i, 12) * 9, q * 6 + i);
+    }
+  g.globalAlpha = base;
+  for (let i = 0; i < 4; i++) jojoRose(i, X(tail < 5 ? 8 : tail) + Math.cos(a * 9 + i * 1.57) * 12, fallY(tail) + Math.sin(a * 9 + i * 1.57) * 16, 12, a * 6);
+  g.restore();
 }
 function jojoShot(s) {
   if (!JIM.naturalWidth) return;
@@ -56,33 +180,6 @@ function jojoShot(s) {
     g.rotate(age * 11 * d);
     const b = JF.rose[s.rose];
     g.drawImage(JIM, b[0], b[1], b[2], b[3], -11, -11, 22, 22);
-  } else {
-    // موجة الورد: تكبر وتتموج ومعها ورود تدور حولها
-    const b = JF.wavefx[0],
-      grow = Math.min(1, age * 3.5),
-      len = Math.min(250, Math.abs(s.x - s.x0) + 40),
-      h = 78 * (0.5 + grow * 0.5);
-    g.globalAlpha = Math.min(1, s.l * 3);
-    g.translate(s.x, s.y);
-    g.scale(d, 1);
-    const n = 14;
-    for (let i = 0; i < n; i++) {
-      const w = b[2] / n,
-        dy = Math.sin(age * 12 - i * 0.6) * 5;
-      g.drawImage(JIM, b[0] + i * w, b[1], w, b[3], -len + 40 + (i * len) / n, -h / 2 + dy, len / n + 1, h);
-    }
-    for (let i = 0; i < 9; i++) {
-      const a = age * 7 + i * 0.7,
-        r = JF.rose[i % 4],
-        z = 12 + (i % 3) * 4;
-      g.save();
-      g.translate(40 - ((i * 29 + age * 60) % (len + 1)), Math.sin(a) * h * 0.55);
-      g.rotate(a);
-      g.drawImage(JIM, r[0], r[1], r[2], r[3], -z / 2, -z / 2, z, z);
-      g.restore();
-    }
-    if (Math.random() < 0.6)
-      parts.push({ x: s.x - d * Math.random() * len, y: s.y + (Math.random() - 0.5) * h, vx: -d * 40, vy: 30, l: 0.5, c: '#ff4f8b', g: 1 });
   }
   g.restore();
 }
@@ -97,10 +194,10 @@ function drawJojo() {
     lean = 0,
     sq = 0;
   if (p.cast !== undefined || spT > 0) {
-    const c = 1.1 - spT;
-    b = JF.cast[c < 0.55 ? Math.min(3, Math.floor(c / 0.14)) : c < 0.75 ? 4 : 5];
+    const c = CAST - spT;
+    b = JF.cast[c < 0.55 ? Math.min(3, Math.floor(c / 0.14)) : c < 1.9 ? 4 : 5];
     k = JKS;
-    bob = -Math.sin(Math.min(1, c / 1.1) * Math.PI) * 5;
+    bob = -Math.sin(Math.min(1, c / CAST) * Math.PI) * 5;
   } else if (p.hurt > 0 || state === 'dying') {
     b = JF.slide[1];
     lean = -0.18;

@@ -29,7 +29,7 @@ function size() {
 }
 let skipRot = false;
 function rot() {
-  const r = touch && innerHeight > innerWidth && !skipRot && state === 'play';
+  const r = touch && innerHeight > innerWidth;
   $('#rot').classList.toggle('show', r);
   if (r) clear();
 }

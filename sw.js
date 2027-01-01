@@ -1,4 +1,4 @@
-const C = 'mybealawy-v80',
+const C = 'mybealawy-v85',
   F = [
     './',
     'assets/audio/room_1.mp3',
@@ -63,6 +63,7 @@ const C = 'mybealawy-v80',
     'js/game/10-jojo.js',
     'assets/images/characters/jojo.png',
     'assets/images/characters/rose.png',
+    'assets/images/characters/burst.png',
     'assets/images/characters/hero_jojo.png',
     'js/worlds/ring.js',
     'js/worlds/ring-boss.js',
