@@ -322,7 +322,8 @@
           <button data-w="0"><span>١. الحديقة السحرية</span></button
           ><button data-w="1"><span>٢. مملكة الثلج</span></button
           ><button data-w="2"><span>٣. كوفي OZ</span></button
-          ><button data-w="3"><span>٤. غرفة الأحلام</span></button>
+          ><button data-w="3"><span>٤. غرفة الأحلام</span></button
+          ><button data-w="4"><span>٥. الحلبة</span></button>
         </p>
         <p class="row" id="pickRow"><button id="pick">🗺️ اختيار الخريطة</button
           ><button id="chars"><img id="whoimg" src="assets/images/characters/hero.png" alt="" /> اختر شخصية</button></p>
@@ -350,9 +351,8 @@
         <div class="box">
           <h2>اختر شخصية</h2>
           <div class="who">
-            <div class="person">
-              <button data-c="0">
-            <img src="assets/images/characters/hero.png" alt="" /><span dir="ltr">Alawy</span></button>
+            <div class="person p0">
+              <button data-c="0" class="hero"><img src="assets/images/characters/hero.png" alt="" /><span dir="ltr">Alawy</span><em>ليزر · يونيكورن</em></button>
               <h3>الأزياء</h3>
               <p class="row" id="closet" data-inside>
           <button data-o="0" aria-label="الزي البنفسجي">
@@ -372,12 +372,15 @@
           </button>
         </p>
             </div>
-            <div class="person">
-              <button data-c="1">
-            <img src="assets/images/characters/hero3.png" alt="" /><span dir="ltr">Pumpkin</span>
-          </button>
+            <div class="person p1">
+              <button data-c="1" class="hero"><img src="assets/images/characters/hero3.png" alt="" /><span dir="ltr">Pumpkin</span><em>جبن · يقطينة</em></button>
               <h3>الأزياء</h3>
-              <p class="soon">قريباً</p>
+              <p class="row looks"><button data-c="1" aria-label="زي اليقطينة"><img src="assets/images/characters/hero3.png" alt="" /></button></p>
+            </div>
+            <div class="person p2">
+              <button data-c="2" class="hero"><img src="assets/images/characters/hero_jojo.png" alt="" /><span dir="ltr">JoJo</span><em>ورد · انفجار الورد</em></button>
+              <h3>الأزياء</h3>
+              <p class="row looks"><button data-c="2" aria-label="الفستان الزهري"><img src="assets/images/characters/hero_jojo.png" alt="" /></button></p>
             </div>
           </div>
           <button id="peopleOk">تم</button>
@@ -401,6 +404,8 @@
     <script src="js/worlds/oz.js"></script>
     <script src="js/worlds/night.js"></script>
     <script src="js/worlds/room.js"></script>
+    <script src="js/worlds/ring.js"></script>
+    <script src="js/worlds/ring-boss.js"></script>
     <script src="js/game/01-setup.js"></script>
 <script src="js/game/02-settings.js"></script>
 <script src="js/game/03-powers.js"></script>
@@ -410,6 +415,7 @@
 <script src="js/game/07-menu.js"></script>
 <script src="js/game/08-update.js"></script>
 <script src="js/game/10-alawy.js"></script>
+<script src="js/game/10-jojo.js"></script>
 <script src="js/game/09-render.js"></script>
 
   </body>

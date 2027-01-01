@@ -180,10 +180,14 @@ function step(dt) {
   beamStep(dt);
   nightStep(dt);
   puff -= dt;
-  if (world > 1) ozShots(dt);
+  if (world === 2 || world === 3) ozShots(dt);
   throwT -= dt;
   if (p.tq && p.hurt > 0) p.tq = 0;
-  if (p.tq && throwT <= 0.32) {
+  if (jj) jojoStep(dt);
+  if (jj && p.tq && throwT <= 0.22) {
+    p.tq = 0;
+    jojoThrow();
+  } else if (!jj && p.tq && throwT <= 0.32) {
     p.tq = 0;
     shots.push({ x: p.x + p.f * 28, y: p.y - (p.crouch ? 22 : 36), v: p.f * 400, vy: -90, milk: 1, l: 1.4 });
     sweep(300, 620, 0.14, 0.2, 'triangle');
@@ -205,8 +209,10 @@ function step(dt) {
   if (state !== 'play') return;
   if (p.y > GY + 140) return hurt(true);
   if (world === 1) hazardStep(dt);
+  if (world === 4) ringStep(dt);
   if (state !== 'play') return;
   for (const f of foes) {
+    if (world === 4) continue;
     if (world === 1) {
       dwarfStep(f, dt);
       if (state !== 'play') return;

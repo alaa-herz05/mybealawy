@@ -15,20 +15,30 @@ const pum = new Image();
 pum.src = 'assets/images/characters/pumpkin.png';
 let who = 0,
   pk = false,
+  jj = false,
   throwT = 0;
 try {
-  who = +localStorage.getItem('who') === 1 ? 1 : 0;
+  who = [1, 2].includes(+localStorage.getItem('who')) ? +localStorage.getItem('who') : 0;
 } catch {}
 function setWho(n) {
   who = n;
   pk = n === 1;
+  jj = n === 2;
+  document.body.classList.toggle('jj', jj);
+  if (jj) riding = false;
+  else {
+    $('#pad .power').innerHTML = I('beam') + '<br>الشعاع';
+    $('#pad .power').style.removeProperty('--c');
+  }
+  $('#pad .power').setAttribute('aria-label', jj ? 'انفجار الورد' : 'شعاع ريتري');
   try {
     localStorage.setItem('who', n);
   } catch {}
   document.body.classList.toggle('pk', pk);
-  $('#whoimg').src = 'assets/images/characters/' + (pk ? 'hero3.png' : 'hero.png');
+  $('#whoimg').src = 'assets/images/characters/' + (jj ? 'hero_jojo.png' : pk ? 'hero3.png' : 'hero.png');
   const rb = $('#pad .ride');
   delete rb.dataset.v;
+  delete $('#pad .power').dataset.v;
   rb.innerHTML = pk ? I('pumpkin') + '<br>يقطينة' : I('uni');
   rb.setAttribute('aria-label', pk ? 'مهارة اليقطينة' : 'ركوب ريتري');
   $('#pad .fire').innerHTML = pk
@@ -42,6 +52,12 @@ function setWho(n) {
         'assets/images/characters/hero2.png',
         'assets/images/characters/hero_sw.png',
       ][outfit];
+  if (jj) {
+    const ic = '<img class="ic" src="assets/images/characters/rose.png" alt="" style="object-fit:contain">';
+    $('#pad .fire').innerHTML = ic + '<br>ورد';
+    $('#pad .power').innerHTML = '<img class="ic" src="assets/images/characters/burst.png" alt="" style="object-fit:contain;width:1.9em;height:1.9em"><br>انفجار';
+    $('#heroimg').src = 'assets/images/characters/hero_jojo.png';
+  }
   document.querySelectorAll('[data-c]').forEach((b) => {
     b.classList.toggle('sel', +b.dataset.c === n);
     b.setAttribute('aria-pressed', +b.dataset.c === n);
@@ -257,6 +273,7 @@ function newFrame() {
   return [gim, f * 140, (o * 4 + r) * 140, 140, 84];
 }
 function power() {
+  if (jj) return jojoBurst();
   if (pk) {
     special();
     return;
@@ -280,6 +297,10 @@ function beamStep(dt) {
     ahead = (x) => (x - p.x) * beamDir > 0 && Math.abs(x - p.x) < 560;
   for (const f of foes)
     if (!f.dead && ahead(f.x) && Math.abs(f.y - y) < 70) {
+      if (world === 4) {
+        ringHit(f, 2, beamDir);
+        continue;
+      }
       if (world === 1) {
         dwarfHit(f, 2, beamDir);
         continue;
@@ -289,6 +310,7 @@ function beamStep(dt) {
       burst(f.x, f.y, 20);
     }
   for (const s of shots) if (s.foe && ahead(s.x) && Math.abs(s.y - y) < 60) s.dead = 1;
+  if (world === 4 && li === 3 && AC && ahead(AC.x)) acBossHit(2, beamDir);
   if (world === 1) haz = haz.filter((q) => !(ahead(q.x) && Math.abs(q.y - y) < 70));
   if (!beamHit && boss && boss.hp > 0 && ahead(boss.x) && Math.abs(boss.y - 45 - y) < 80) {
     beamHit = true;

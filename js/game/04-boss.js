@@ -49,6 +49,12 @@ let boss = null,
 function fire() {
   stopPiano();
   if (state !== 'play' || cool > 0 || p.hurt > 0) return;
+  if (jj) {
+    cool = 0.4;
+    throwT = 0.4;
+    p.tq = 1;
+    return;
+  }
   if (pk) {
     cool = 0.45;
     throwT = 0.45;
@@ -103,7 +109,7 @@ function bossStep(dt) {
       state = 'over';
       score += 500;
       music.pause();
-      show('فزتي على الزعيم عبدالفتاح السوسي! نقاطك: ' + score, 'العبي من جديد');
+      show('فزتي على الزعيم عبد الفتاح السوسي! نقاطك: ' + score, 'العبي من جديد');
       $('#credit').hidden = false;
       result(4, true);
       $('#menu').dataset.mode = 'win';
@@ -153,7 +159,7 @@ function shotStep(dt) {
   for (const s of shots) {
     s.x += s.v * dt;
     if (s.pump) {
-      for (const f of world === 1 ? [] : foes)
+      for (const f of world === 1 || world === 4 ? [] : foes)
         if (!f.dead && !s.hits.has(f) && Math.abs(f.x - s.x) < 36 && Math.abs(s.y - f.y) < 55) {
           s.hits.add(f);
           f.hp = 0;
@@ -194,7 +200,7 @@ function shotStep(dt) {
         if (!(p.roll > 0)) hurt(false);
       }
     } else {
-      for (const f of world === 1 ? [] : foes)
+      for (const f of world === 1 || world === 4 ? [] : foes)
         if (!s.dead && !f.dead && Math.abs(f.x - s.x) < 24 && Math.abs(s.y - f.y) < 42) {
           s.dead = 1;
           f.hp--;

@@ -139,7 +139,7 @@ function draw() {
     g.imageSmoothingEnabled = false;
   }
   g.save();
-  if (world > 1) {
+  if (world === 2 || world === 3) {
     g.beginPath();
     L.ground.forEach(([a, b], i) => {
       const n = L.ground[i + 1];
@@ -150,11 +150,13 @@ function draw() {
     g.clip();
     box('#2a130acc', 0, GY - 2, W, 23);
   }
+  // الحلبة بلا مياه
+  if (world === 4) box('#0d0918', 0, GY + 20, W, H);
   const wg = g.createLinearGradient(0, GY + 20, 0, GY + 110);
   wg.addColorStop(0, '#7fd4ff');
   wg.addColorStop(1, '#1d1650');
-  box(wg, 0, GY + 20, W, H);
-  for (let i = 0; i < 24; i++)
+  if (world !== 4) box(wg, 0, GY + 20, W, H);
+  for (let i = 0; i < (world === 4 ? 0 : 24); i++)
     box(
       '#ffffff99',
       (((i * 83 - cam + t * 30) % W) + W) % W,
@@ -163,7 +165,7 @@ function draw() {
       2,
     );
   if (world === 2) ozCoffee();
-  if (world > 2) box('#1c0a52', 0, GY + 12, W, H);
+  if (world === 3) box('#1c0a52', 0, GY + 12, W, H);
   g.restore();
   mood(oy);
   if (!world) box(['#2a1c6a2e', '#0000', '#14104c70', '#3a0a5a50'][li], 0, -oy, W, H);
@@ -254,7 +256,8 @@ function draw() {
           );
         return;
       }
-      for (let i = 0; i < m; i++)
+      if (world === 4) ringPlat(x, y + q.d, w);
+      for (let i = 0; world !== 4 && i < m; i++)
         g.drawImage(
           world ? (world > 2 ? RM.plats : world > 1 ? OZ.plats : IM.plats) : sheet,
           ((f + i * 3) % 10) * 150,
@@ -299,6 +302,11 @@ function draw() {
         th = 95 * k,
         bh = 115 * k;
       g.imageSmoothingEnabled = true;
+      if (world === 4) {
+        ringWall(X, bot);
+        g.imageSmoothingEnabled = false;
+        continue;
+      }
       if (world > 2) {
         pianoWall(RM.wall, X, top, dw, bot);
         g.imageSmoothingEnabled = false;
@@ -389,6 +397,7 @@ function draw() {
       circle(i < f.hp ? '#ff4f6d' : '#ffffff77', f.x - (DF.hp - 1) * 6 + i * 12, f.y - 50, 4);
   }
   if (world === 1) dwarfFx();
+  if (world === 4) ringFx();
   for (const [x, y] of stars) {
     const Y = y + Math.sin(t * 4 + x) * 3;
     circle('#fff7a855', x, Y, 16);
@@ -440,7 +449,12 @@ function draw() {
       g.fillStyle = '#fff';
       g.fillText('Zzz', x + Math.sin(t * 3) * 4, y);
     }
+  if (jj) jojoFall();
   for (const s of shots) {
+    if (s.rose !== undefined) {
+      jojoShot(s);
+      continue;
+    }
     if (s.ic) {
       iceShot(s);
       continue;
@@ -501,7 +515,9 @@ function draw() {
     (!(p.inv > 0 && p.hurt <= 0 && Math.floor(t * 12) % 2) && img.complete)
   ) {
     const d = riding ? 96 : 84;
-    if (drawAlawy()) {
+    if (jj) {
+      drawJojo();
+    } else if (drawAlawy()) {
     } else if (nightDraw()) {
     } else if (pk) {
       drawPk();
@@ -554,7 +570,11 @@ function draw() {
       v = Math.ceil(scd);
     if (b.dataset.v !== String(v)) {
       b.dataset.v = v;
-      b.innerHTML = v ? String(v) : I('beam') + '<br>الشعاع';
+      b.innerHTML = v
+        ? String(v)
+        : jj
+          ? '<img class="ic" src="assets/images/characters/burst.png" alt="" style="object-fit:contain;width:1.9em;height:1.9em"><br>انفجار'
+          : I('beam') + '<br>الشعاع';
     }
   }
   {
@@ -573,7 +593,8 @@ function draw() {
   }
   if (world) iceSnow();
   if (boss && world) iceHud();
-  else if (boss) {
+  if (world === 4 && li === 3) acBossHud();
+  else if (boss && !world) {
     g.setTransform(dpr * S, 0, 0, dpr * S, 0, 0);
     const y = H > W ? 126 : 86;
     g.textAlign = 'center';
@@ -582,8 +603,8 @@ function draw() {
     g.lineWidth = 4;
     g.strokeStyle = '#3d2463';
     g.fillStyle = '#ffd65a';
-    g.strokeText('عبدالفتاح السوسي', W / 2, y - 22);
-    g.fillText('عبدالفتاح السوسي', W / 2, y - 22);
+    g.strokeText('عبد الفتاح السوسي', W / 2, y - 22);
+    g.fillText('عبد الفتاح السوسي', W / 2, y - 22);
     round('#3d2463dd', W / 2 - 118, y - 14, 236, 28);
     g.font = '18px sans-serif';
     g.textAlign = 'center';

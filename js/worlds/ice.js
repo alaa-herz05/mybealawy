@@ -1,6 +1,6 @@
 let world = 0;
 try {
-  world = Math.min(3, +localStorage.getItem('world') || 0);
+  world = Math.min(4, +localStorage.getItem('world') || 0);
 } catch {}
 const IM = {};
 for (const n of [

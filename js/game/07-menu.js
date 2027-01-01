@@ -24,7 +24,7 @@ function load(i) {
     b: x + r,
     d: 1,
     y: GY - 24,
-    hp: world === 1 ? 3 : DF.hp,
+    hp: world === 1 || world === 4 ? 3 : DF.hp,
     cd: 1.5 / DF.s,
     at: 0,
     inv: 0,
@@ -36,7 +36,7 @@ function load(i) {
   boss = null;
   if (L.boss) {
     lives = DF.lives;
-    riding = !pk;
+    riding = !pk && !jj;
     boss = {
       x: 640,
       y: GY,
@@ -134,7 +134,11 @@ $('#go').onclick = () => {
       stars = stars.filter(([x]) => x > c);
       hts = hts.filter(([x]) => x > c);
       cam = Math.max(0, c - W * 0.4);
-    } else if (state === 'over' && L.boss && lives < 1) load(3);
+    } else if (state === 'over' && (L.boss || (world === 4 && li === 3)) && lives < 1) {
+      // الخسارة عند الزعيم تعيد مرحلة الزعيم فقط
+      lives = DF.lives;
+      load(3);
+    }
     else if (state === 'menu' || state === 'over') {
       score = 0;
       lives = DF.lives;
