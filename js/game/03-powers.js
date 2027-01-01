@@ -26,11 +26,6 @@ function setWho(n) {
   jj = n === 2;
   document.body.classList.toggle('jj', jj);
   if (jj) riding = false;
-  else {
-    $('#pad .power').innerHTML = I('beam') + '<br>الشعاع';
-    $('#pad .power').style.removeProperty('--c');
-  }
-  $('#pad .power').setAttribute('aria-label', jj ? 'انفجار الورد' : 'شعاع ريتري');
   try {
     localStorage.setItem('who', n);
   } catch {}
@@ -38,7 +33,6 @@ function setWho(n) {
   $('#whoimg').src = 'assets/images/characters/' + (jj ? 'hero_jojo.png' : pk ? 'hero3.png' : 'hero.png');
   const rb = $('#pad .ride');
   delete rb.dataset.v;
-  delete $('#pad .power').dataset.v;
   rb.innerHTML = pk ? I('pumpkin') + '<br>يقطينة' : I('uni');
   rb.setAttribute('aria-label', pk ? 'مهارة اليقطينة' : 'ركوب ريتري');
   $('#pad .fire').innerHTML = pk
@@ -55,7 +49,8 @@ function setWho(n) {
   if (jj) {
     const ic = '<img class="ic" src="assets/images/characters/rose.png" alt="" style="object-fit:contain">';
     $('#pad .fire').innerHTML = ic + '<br>ورد';
-    $('#pad .power').innerHTML = '<img class="ic" src="assets/images/characters/burst.png" alt="" style="object-fit:contain;width:1.9em;height:1.9em"><br>انفجار';
+    rb.innerHTML = '<span style="font-size:1.4em">💐</span><br>انفجار';
+    rb.setAttribute('aria-label', 'انفجار الورد');
     $('#heroimg').src = 'assets/images/characters/hero_jojo.png';
   }
   document.querySelectorAll('[data-c]').forEach((b) => {

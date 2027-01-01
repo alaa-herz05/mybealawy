@@ -109,7 +109,7 @@ function bossStep(dt) {
       state = 'over';
       score += 500;
       music.pause();
-      show('فزتي على الزعيم عبد الفتاح السوسي! نقاطك: ' + score, 'العبي من جديد');
+      show('فزتي على الزعيم عبدالفتاح السوسي! نقاطك: ' + score, 'العبي من جديد');
       $('#credit').hidden = false;
       result(4, true);
       $('#menu').dataset.mode = 'win';

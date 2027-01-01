@@ -449,7 +449,6 @@ function draw() {
       g.fillStyle = '#fff';
       g.fillText('Zzz', x + Math.sin(t * 3) * 4, y);
     }
-  if (jj) jojoFall();
   for (const s of shots) {
     if (s.rose !== undefined) {
       jojoShot(s);
@@ -570,11 +569,7 @@ function draw() {
       v = Math.ceil(scd);
     if (b.dataset.v !== String(v)) {
       b.dataset.v = v;
-      b.innerHTML = v
-        ? String(v)
-        : jj
-          ? '<img class="ic" src="assets/images/characters/burst.png" alt="" style="object-fit:contain;width:1.9em;height:1.9em"><br>انفجار'
-          : I('beam') + '<br>الشعاع';
+      b.innerHTML = v ? String(v) : I('beam') + '<br>الشعاع';
     }
   }
   {
@@ -594,7 +589,7 @@ function draw() {
   if (world) iceSnow();
   if (boss && world) iceHud();
   if (world === 4 && li === 3) acBossHud();
-  else if (boss && !world) {
+  else if (boss) {
     g.setTransform(dpr * S, 0, 0, dpr * S, 0, 0);
     const y = H > W ? 126 : 86;
     g.textAlign = 'center';
@@ -603,8 +598,8 @@ function draw() {
     g.lineWidth = 4;
     g.strokeStyle = '#3d2463';
     g.fillStyle = '#ffd65a';
-    g.strokeText('عبد الفتاح السوسي', W / 2, y - 22);
-    g.fillText('عبد الفتاح السوسي', W / 2, y - 22);
+    g.strokeText('عبدالفتاح السوسي', W / 2, y - 22);
+    g.fillText('عبدالفتاح السوسي', W / 2, y - 22);
     round('#3d2463dd', W / 2 - 118, y - 14, 236, 28);
     g.font = '18px sans-serif';
     g.textAlign = 'center';
