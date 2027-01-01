@@ -184,10 +184,15 @@ function step(dt) {
   throwT -= dt;
   if (p.tq && p.hurt > 0) p.tq = 0;
   if (jj) jojoStep(dt);
+  if (yz) yzStep(dt);
+  if (yz && p.tq && throwT <= 0.22) {
+    p.tq = 0;
+    yzThrow();
+  }
   if (jj && p.tq && throwT <= 0.22) {
     p.tq = 0;
     jojoThrow();
-  } else if (!jj && p.tq && throwT <= 0.32) {
+  } else if (!jj && !yz && p.tq && throwT <= 0.32) {
     p.tq = 0;
     shots.push({ x: p.x + p.f * 28, y: p.y - (p.crouch ? 22 : 36), v: p.f * 400, vy: -90, milk: 1, l: 1.4 });
     sweep(300, 620, 0.14, 0.2, 'triangle');
@@ -289,7 +294,7 @@ function step(dt) {
     beep(784, 0.4);
     if (last) {
       state = 'over';
-      show('فزتي! وصلتي القصر، ونقاطك: ' + score, 'العبي من جديد');
+      show('فزت! وصلت القصر، ونقاطك: ' + score, 'العب من جديد');
     } else {
       li++;
       state = 'next';

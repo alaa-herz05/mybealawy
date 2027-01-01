@@ -41,7 +41,7 @@ function defeat() {
   setTimeout(() => {
     if (state !== 'dying') return;
     state = 'over';
-    show('خلصت المحاولات. نقاطك: ' + score, cp ? 'كمّلي من نقطة الحفظ' : 'من جديد');
+    show('خلصت المحاولات. نقاطك: ' + score, cp ? 'أكمل من نقطة الحفظ' : 'من جديد');
     $('#again').hidden = !cp;
   }, 1900);
 }

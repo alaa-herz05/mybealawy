@@ -18,16 +18,19 @@ let W = 640,
   safe = 40;
 function size() {
   dpr = Math.min(devicePixelRatio || 1, 2);
-  const w = innerWidth,
-    h = innerHeight;
+  const w = cv.clientWidth || innerWidth,
+    h = cv.clientHeight || innerHeight;
   cv.width = w * dpr;
   cv.height = h * dpr;
-  S = Math.min(h / 360, w / 480);
+  // تكبير بسيط على الموبايل
+  S = Math.min(h / (touch && h < 520 ? 342 : 360), w / 480);
   W = w / S;
   H = h / S;
   rot();
 }
 let skipRot = false;
+window.visualViewport?.addEventListener('resize', size);
+addEventListener('orientationchange', () => setTimeout(size, 300));
 function rot() {
   const r = touch && innerHeight > innerWidth;
   $('#rot').classList.toggle('show', r);

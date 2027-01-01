@@ -205,7 +205,7 @@ function iceBoss(dt) {
       state = 'over';
       score += 500;
       music.pause();
-      show('فزتي على الزعيم علاوي! نقاطك: ' + score, 'العبي من جديد');
+      show('فزت على الزعيم علاوي! نقاطك: ' + score, 'العب من جديد');
       $('#credit').hidden = false;
       result(4, true);
       $('#menu').dataset.mode = 'win';

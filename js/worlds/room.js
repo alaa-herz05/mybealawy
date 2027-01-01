@@ -295,7 +295,7 @@ for (const n of 'bg plats ground wall foes proj boss bproj surge moon star shelf
           state = 'over';
           score += 500;
           music.pause();
-          show('فزتي على أبو الحرز! نقاطك: ' + score, 'العبي من جديد');
+          show('فزت على أبو الحرز! نقاطك: ' + score, 'العب من جديد');
           $('#credit').hidden = false;
           result(4, true);
           $('#menu').dataset.mode = 'win';
@@ -485,7 +485,7 @@ for (const n of 'bg plats ground wall foes proj boss bproj surge moon star shelf
   const box_ = document.createElement('div');
   box_.id = 'maps';
   box_.dir = 'rtl';
-  box_.innerHTML = '<h2>اختاري خريطتك</h2>';
+  box_.innerHTML = '<h2>اختر خريطتك</h2>';
   const w = document.querySelector('#worlds');
   box_.append(w);
   box_.insertAdjacentHTML('beforeend', '<button id="close">رجوع</button>');

@@ -3,7 +3,7 @@
   "short_name": "MYBEALAWY",
   "start_url": "./index.html",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "orientation": "landscape",
   "lang": "ar",
   "dir": "rtl",

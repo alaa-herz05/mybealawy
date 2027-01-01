@@ -78,7 +78,7 @@ function acBossStep(dt) {
     if (q.t > 2.8) {
       state = 'over';
       music.pause();
-      show('فزتي على كوتش عطاء! نقاطك: ' + score, 'العبي من جديد');
+      show('فزت على كوتش عطاء! نقاطك: ' + score, 'العب من جديد');
       result(4, true);
       $('#menu').dataset.mode = 'win';
     }

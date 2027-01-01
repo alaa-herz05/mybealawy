@@ -9,6 +9,7 @@
     />
     <meta name="theme-color" content="#3d2463" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="MYBEALAWY" />
     <link rel="icon" href="assets/images/ui/icon-192.png" />
     <link rel="manifest" href="manifest.json" />
@@ -315,7 +316,7 @@
           <div id="info"></div>
           <div id="dots"></div>
         </div>
-        <p id="msg">اجمعي النجوم ووصلي للقصر</p>
+        <p id="msg">اجمع النجوم ووصل للقصر</p>
         <div id="pauseWear"><b>تغيير الزي</b><p><button data-o="0" aria-label="الزي البنفسجي"><img src="assets/images/characters/hero.png" alt="" /></button><button data-o="1" aria-label="الفستان الأحمر"><img src="assets/images/characters/hero1.png" alt="" /></button><button data-o="2" aria-label="فستان الورود"><img src="assets/images/characters/hero2.png" alt="" /></button><button data-o="3" aria-label="فستان سنو وايت"><img src="assets/images/characters/hero_sw.png" alt="" /></button></p></div>
 
         <p class="row" id="worlds" dir="rtl" aria-label="اختيار الخريطة">
@@ -333,7 +334,7 @@
         </p>
         <p class="row">
           <button id="go">
-            <svg class="ic" aria-hidden="true"><use href="#i-play" /></svg> ابدئي اللعب</button
+            <svg class="ic" aria-hidden="true"><use href="#i-play" /></svg> ابدأ اللعب</button
           >
         </p>
         
@@ -344,8 +345,8 @@
             <svg class="ic" aria-hidden="true"><use href="#i-home" /></svg> القائمة الرئيسية
           </button>
         </p>
-        <button id="again" hidden>ابدئي من الأول</button
-        ><small>ليزر ريتري (F) · ركوب (E) · قفزتين (مسافة) · ركض (Shift) · بيانو (Q)</small>
+        <button id="again" hidden>ابدأ من الأول</button
+        ><small>ليزر ريتري (F) · ركوب (E) · قفزتن (مسافة) · ركض (Shift) · بيانو (Q)</small>
       </div>
       <div id="people" role="dialog" aria-label="اختر شخصية">
         <div class="box">
@@ -382,6 +383,11 @@
               <h3>الأزياء</h3>
               <p class="row looks"><button data-c="2" aria-label="الفستان الزهري"><img src="assets/images/characters/hero_jojo.png" alt="" /></button></p>
             </div>
+            <div class="person p3">
+              <button data-c="3" class="hero"><img src="assets/images/characters/hero_yazeed.png" alt="" /><span dir="ltr">Yazeed</span><em>شطرنج · ملك الساحة</em></button>
+              <h3>الأزياء</h3>
+              <p class="row looks"><button data-c="3" aria-label="الزي الأسود"><img src="assets/images/characters/hero_yazeed.png" alt="" /></button></p>
+            </div>
           </div>
           <button id="peopleOk">تم</button>
         </div>
@@ -390,14 +396,14 @@
       <a id="insta" dir="ltr" href="https://www.instagram.com/alaaherzallah05" target="_blank" rel="noopener"
         ><svg class="ic" aria-hidden="true"><use href="#i-insta" /></svg> @alaaherzallah05</a
       >
-      <div class="stage"><img id="heroimg" src="assets/images/characters/hero.png" alt="بطلة اللعبة" /></div>
+      <div class="stage"><img id="heroimg" src="assets/images/characters/hero.png" alt="بطل اللعبة" /></div>
     </section>
     <section id="rot">
       <i
         ><svg class="ic" aria-hidden="true"><use href="#i-phone" /></svg
       ></i>
-      <h2>اقلبي الجهاز بالعرض</h2>
-      <button id="skip">كمّلي بالطول</button>
+      <h2>اقلب الجهاز بالعرض</h2>
+      <button id="skip">أكمل بالطول</button>
     </section>
     <script src="js/worlds/ice.js"></script>
     <script src="js/worlds/dwarfs.js"></script>
@@ -416,6 +422,7 @@
 <script src="js/game/08-update.js"></script>
 <script src="js/game/10-alawy.js"></script>
 <script src="js/game/10-jojo.js"></script>
+<script src="js/game/10-yazeed.js"></script>
 <script src="js/game/09-render.js"></script>
 
   </body>

@@ -4,6 +4,7 @@ function load(i) {
   beamT = 0;
   scd = 0;
   spT = 0;
+  UL = null;
   piano = null;
   pcd = 0;
   cp = 0;
@@ -36,7 +37,7 @@ function load(i) {
   boss = null;
   if (L.boss) {
     lives = DF.lives;
-    riding = !pk && !jj;
+    riding = !pk && !jj && !yz;
     boss = {
       x: 640,
       y: GY,
@@ -119,7 +120,7 @@ function pause() {
   if (state === 'play') {
     state = 'pause';
     music.pause();
-    show('اللعبة متوقفة', 'كمّلي');
+    show('اللعبة متوقفة', 'أكمل');
   }
 }
 $('#go').onclick = () => {
@@ -166,9 +167,16 @@ $('#snd').onclick = (e) => {
 };
 const root = document.documentElement,
   rf = root.requestFullscreen || root.webkitRequestFullscreen;
-if (!rf) $('#fs').hidden = true;
+// آيفون لا يدعم ملء الشاشة من المتصفح: نعرض طريقة التثبيت
+const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+if (!rf && standalone) $('#fs').hidden = true;
 $('#fs').onclick = (e) => {
   const d = document;
+  if (!rf) {
+    pause();
+    $('#msg').textContent = 'لملء الشاشة: زر المشاركة ثم «إضافة إلى الشاشة الرئيسية»';
+    return;
+  }
   if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
   else rf.call(root);
   e.target.blur();

@@ -450,7 +450,12 @@ function draw() {
       g.fillText('Zzz', x + Math.sin(t * 3) * 4, y);
     }
   if (jj) jojoFall();
+  if (yz) yzFx();
   for (const s of shots) {
+    if (s.chess !== undefined) {
+      yzShot(s);
+      continue;
+    }
     if (s.rose !== undefined) {
       jojoShot(s);
       continue;
@@ -515,7 +520,9 @@ function draw() {
     (!(p.inv > 0 && p.hurt <= 0 && Math.floor(t * 12) % 2) && img.complete)
   ) {
     const d = riding ? 96 : 84;
-    if (jj) {
+    if (yz) {
+      drawYazeed();
+    } else if (jj) {
       drawJojo();
     } else if (drawAlawy()) {
     } else if (nightDraw()) {
@@ -572,7 +579,9 @@ function draw() {
       b.dataset.v = v;
       b.innerHTML = v
         ? String(v)
-        : jj
+        : yz
+          ? YZ_KING
+          : jj
           ? '<img class="ic" src="assets/images/characters/burst.png" alt="" style="object-fit:contain;width:1.9em;height:1.9em"><br>انفجار'
           : I('beam') + '<br>الشعاع';
     }

@@ -16,26 +16,30 @@ pum.src = 'assets/images/characters/pumpkin.png';
 let who = 0,
   pk = false,
   jj = false,
+  yz = false,
   throwT = 0;
 try {
-  who = [1, 2].includes(+localStorage.getItem('who')) ? +localStorage.getItem('who') : 0;
+  who = [1, 2, 3].includes(+localStorage.getItem('who')) ? +localStorage.getItem('who') : 0;
 } catch {}
 function setWho(n) {
   who = n;
   pk = n === 1;
   jj = n === 2;
+  yz = n === 3;
+  document.body.classList.toggle('yz', yz);
+  if (yz) riding = false;
   document.body.classList.toggle('jj', jj);
   if (jj) riding = false;
-  else {
+  else if (!yz) {
     $('#pad .power').innerHTML = I('beam') + '<br>الشعاع';
     $('#pad .power').style.removeProperty('--c');
   }
-  $('#pad .power').setAttribute('aria-label', jj ? 'انفجار الورد' : 'شعاع ريتري');
+  $('#pad .power').setAttribute('aria-label', yz ? 'ملك الساحة' : jj ? 'انفجار الورد' : 'شعاع ريتري');
   try {
     localStorage.setItem('who', n);
   } catch {}
   document.body.classList.toggle('pk', pk);
-  $('#whoimg').src = 'assets/images/characters/' + (jj ? 'hero_jojo.png' : pk ? 'hero3.png' : 'hero.png');
+  $('#whoimg').src = 'assets/images/characters/' + (yz ? 'hero_yazeed.png' : jj ? 'hero_jojo.png' : pk ? 'hero3.png' : 'hero.png');
   const rb = $('#pad .ride');
   delete rb.dataset.v;
   delete $('#pad .power').dataset.v;
@@ -58,6 +62,12 @@ function setWho(n) {
     $('#pad .power').innerHTML = '<img class="ic" src="assets/images/characters/burst.png" alt="" style="object-fit:contain;width:1.9em;height:1.9em"><br>انفجار';
     $('#heroimg').src = 'assets/images/characters/hero_jojo.png';
   }
+  if (yz) {
+    $('#pad .fire').innerHTML = YZ_PAWN;
+    $('#pad .power').innerHTML = YZ_KING;
+    $('#heroimg').src = 'assets/images/characters/hero_yazeed.png';
+  }
+  $('#pad .fire').setAttribute('aria-label', yz ? 'رمي أحجار الشطرنج' : 'ليزر');
   document.querySelectorAll('[data-c]').forEach((b) => {
     b.classList.toggle('sel', +b.dataset.c === n);
     b.setAttribute('aria-pressed', +b.dataset.c === n);
@@ -273,6 +283,7 @@ function newFrame() {
   return [gim, f * 140, (o * 4 + r) * 140, 140, 84];
 }
 function power() {
+  if (yz) return yzUlt();
   if (jj) return jojoBurst();
   if (pk) {
     special();

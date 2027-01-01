@@ -7,7 +7,7 @@ function goHome() {
   load(0);
   music.pause();
   clear();
-  show('اجمعي النجوم ووصلي للقصر', 'ابدئي اللعب');
+  show('اجمع النجوم ووصل للقصر', 'ابدأ اللعب');
 }
 $('#home').onclick = () => goHome();
 $('#restart').onclick = () => {
@@ -49,7 +49,7 @@ let boss = null,
 function fire() {
   stopPiano();
   if (state !== 'play' || cool > 0 || p.hurt > 0) return;
-  if (jj) {
+  if (jj || yz) {
     cool = 0.4;
     throwT = 0.4;
     p.tq = 1;
@@ -109,7 +109,7 @@ function bossStep(dt) {
       state = 'over';
       score += 500;
       music.pause();
-      show('فزتي على الزعيم عبد الفتاح السوسي! نقاطك: ' + score, 'العبي من جديد');
+      show('فزت على الزعيم عبد الفتاح السوسي! نقاطك: ' + score, 'العب من جديد');
       $('#credit').hidden = false;
       result(4, true);
       $('#menu').dataset.mode = 'win';

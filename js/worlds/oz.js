@@ -592,7 +592,7 @@ function ozBoss(dt) {
       state = 'over';
       score += 500;
       music.pause();
-      show('فزتي على مستر بدر! نقاطك: ' + score, 'العبي من جديد');
+      show('فزت على مستر بدر! نقاطك: ' + score, 'العب من جديد');
       $('#credit').hidden = false;
       result(4, true);
       $('#menu').dataset.mode = 'win';
