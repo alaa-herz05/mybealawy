@@ -73,7 +73,7 @@ let piano = null,
   pcd = 0,
   noteT = 0;
 function startPiano(auto) {
-  if (pk || jj || yz) return;
+  if (pk || jj || yz || sh) return;
   if (state !== 'play' || piano || !p.on || p.hurt > 0 || (!auto && pcd > 0)) return;
   riding = false;
   shots = [];

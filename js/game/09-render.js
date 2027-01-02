@@ -451,6 +451,7 @@ function draw() {
     }
   if (jj) jojoFall();
   if (yz) yzFx();
+  if (sh) shFx();
   for (const s of shots) {
     if (s.chess !== undefined) {
       yzShot(s);
@@ -517,10 +518,12 @@ function draw() {
   if (
     state === 'dying' ||
     p.hitT > 0 ||
-    (!(p.inv > 0 && p.hurt <= 0 && Math.floor(t * 12) % 2) && img.complete)
+    (!(p.inv > 0 && !SU && !UL && p.hurt <= 0 && Math.floor(t * 12) % 2) && img.complete)
   ) {
     const d = riding ? 96 : 84;
-    if (yz) {
+    if (sh) {
+      drawShdshod();
+    } else if (yz) {
       drawYazeed();
     } else if (jj) {
       drawJojo();
@@ -579,7 +582,9 @@ function draw() {
       b.dataset.v = v;
       b.innerHTML = v
         ? String(v)
-        : yz
+        : sh
+          ? SH_YARN
+          : yz
           ? YZ_KING
           : jj
           ? '<img class="ic" src="assets/images/characters/burst.png" alt="" style="object-fit:contain;width:1.9em;height:1.9em"><br>انفجار'

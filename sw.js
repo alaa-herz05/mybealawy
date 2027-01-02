@@ -1,6 +1,9 @@
-const C = 'mybealawy-v87',
+const C = 'mybealawy-v93',
   F = [
     './',
+    'js/game/11-shdshod.js',
+    'assets/images/characters/shdshod.png',
+    'assets/images/characters/hero_shdshod.png',
     'js/game/10-yazeed.js',
     'assets/images/characters/yazeed.png',
     'assets/images/characters/hero_yazeed.png',

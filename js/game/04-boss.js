@@ -49,7 +49,7 @@ let boss = null,
 function fire() {
   stopPiano();
   if (state !== 'play' || cool > 0 || p.hurt > 0) return;
-  if (jj || yz) {
+  if (jj || yz || sh) {
     cool = 0.4;
     throwT = 0.4;
     p.tq = 1;

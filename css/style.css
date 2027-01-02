@@ -1284,3 +1284,19 @@ body.yz #pad .power { background: linear-gradient(to top, #8f7bff var(--c, 100%)
 
 /* آيفون الحديث: كامل الشاشة مع مراعاة النوتش */
 canvas#c { width: 100vw; height: 100vh; height: 100dvh; }
+
+/* Shdshod: خمس شخصيات متناسقة على كل الأجهزة */
+#people .who { grid-template-columns: repeat(5, minmax(0, 1fr)) !important; gap: 8px; }
+#people .p4 { --bg: linear-gradient(#ffe3ee, #ff9ac2); grid-column: auto !important; }
+#people .person { min-width: 0; }
+@media (orientation: portrait) {
+  #people .who { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  section#menu #people .person > button.hero img { height: clamp(64px, 13vh, 140px) !important; }
+}
+body.sh #pad .ride, body.sh #wear, body.sh #pauseWear { display: none !important; }
+body.sh #pad .power { background: linear-gradient(to top, #ff5c96 var(--c, 100%), #77738f var(--c, 100%)); font-size: 11px; }
+/* الشاشات القصيرة: منع تداخل زر «تم» مع البطاقات */
+@media (orientation: landscape) and (max-height: 400px) {
+  section#menu #people .person > button.hero img { height: 22vh !important; }
+  #peopleOk { margin-top: 8px; }
+}
