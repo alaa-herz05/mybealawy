@@ -6,6 +6,9 @@ function load(i) {
   spT = 0;
   UL = null;
   SU = SB = null;
+  LU = null;
+  LP = [];
+  LS = [];
   piano = null;
   pcd = 0;
   cp = 0;
@@ -38,7 +41,7 @@ function load(i) {
   boss = null;
   if (L.boss) {
     lives = DF.lives;
-    riding = !pk && !jj && !yz && !sh;
+    riding = !pk && !jj && !yz && !sh && !lj;
     boss = {
       x: 640,
       y: GY,

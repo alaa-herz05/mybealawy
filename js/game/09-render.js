@@ -452,6 +452,7 @@ function draw() {
   if (jj) jojoFall();
   if (yz) yzFx();
   if (sh) shFx();
+  if (lj) ljFx();
   for (const s of shots) {
     if (s.chess !== undefined) {
       yzShot(s);
@@ -518,10 +519,12 @@ function draw() {
   if (
     state === 'dying' ||
     p.hitT > 0 ||
-    (!(p.inv > 0 && !SU && !UL && p.hurt <= 0 && Math.floor(t * 12) % 2) && img.complete)
+    (!(p.inv > 0 && !SU && !UL && !LU && p.hurt <= 0 && Math.floor(t * 12) % 2) && img.complete)
   ) {
     const d = riding ? 96 : 84;
-    if (sh) {
+    if (lj) {
+      drawLujy();
+    } else if (sh) {
       drawShdshod();
     } else if (yz) {
       drawYazeed();
@@ -582,7 +585,9 @@ function draw() {
       b.dataset.v = v;
       b.innerHTML = v
         ? String(v)
-        : sh
+        : lj
+          ? LJ_STORM
+          : sh
           ? SH_YARN
           : yz
           ? YZ_KING

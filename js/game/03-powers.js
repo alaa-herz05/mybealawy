@@ -18,9 +18,10 @@ let who = 0,
   jj = false,
   yz = false,
   sh = false,
+  lj = false,
   throwT = 0;
 try {
-  who = [1, 2, 3, 4].includes(+localStorage.getItem('who')) ? +localStorage.getItem('who') : 0;
+  who = [1, 2, 3, 4, 5].includes(+localStorage.getItem('who')) ? +localStorage.getItem('who') : 0;
 } catch {}
 function setWho(n) {
   who = n;
@@ -28,22 +29,25 @@ function setWho(n) {
   jj = n === 2;
   yz = n === 3;
   sh = n === 4;
+  lj = n === 5;
+  document.body.classList.toggle('lj', lj);
+  if (lj) riding = false;
   document.body.classList.toggle('sh', sh);
   if (sh) riding = false;
   document.body.classList.toggle('yz', yz);
   if (yz) riding = false;
   document.body.classList.toggle('jj', jj);
   if (jj) riding = false;
-  else if (!yz && !sh) {
+  else if (!yz && !sh && !lj) {
     $('#pad .power').innerHTML = I('beam') + '<br>الشعاع';
     $('#pad .power').style.removeProperty('--c');
   }
-  $('#pad .power').setAttribute('aria-label', sh ? 'كروشيه' : yz ? 'ملك الساحة' : jj ? 'انفجار الورد' : 'شعاع ريتري');
+  $('#pad .power').setAttribute('aria-label', lj ? 'إعصار الكتب' : sh ? 'كروشيه' : yz ? 'ملك الساحة' : jj ? 'انفجار الورد' : 'شعاع ريتري');
   try {
     localStorage.setItem('who', n);
   } catch {}
   document.body.classList.toggle('pk', pk);
-  $('#whoimg').src = 'assets/images/characters/' + (sh ? 'hero_shdshod.png' : yz ? 'hero_yazeed.png' : jj ? 'hero_jojo.png' : pk ? 'hero3.png' : 'hero.png');
+  $('#whoimg').src = 'assets/images/characters/' + (lj ? 'hero_lujy.png' : sh ? 'hero_shdshod.png' : yz ? 'hero_yazeed.png' : jj ? 'hero_jojo.png' : pk ? 'hero3.png' : 'hero.png');
   const rb = $('#pad .ride');
   delete rb.dataset.v;
   delete $('#pad .power').dataset.v;
@@ -66,6 +70,11 @@ function setWho(n) {
     $('#pad .power').innerHTML = '<img class="ic" src="assets/images/characters/burst.png" alt="" style="object-fit:contain;width:1.9em;height:1.9em"><br>انفجار';
     $('#heroimg').src = 'assets/images/characters/hero_jojo.png';
   }
+  if (lj) {
+    $('#pad .fire').innerHTML = LJ_EXAM;
+    $('#pad .power').innerHTML = LJ_STORM;
+    $('#heroimg').src = 'assets/images/characters/hero_lujy.png';
+  }
   if (sh) {
     $('#pad .fire').innerHTML = SH_CAM;
     $('#pad .power').innerHTML = SH_YARN;
@@ -76,7 +85,7 @@ function setWho(n) {
     $('#pad .power').innerHTML = YZ_KING;
     $('#heroimg').src = 'assets/images/characters/hero_yazeed.png';
   }
-  $('#pad .fire').setAttribute('aria-label', sh ? 'فلاش' : yz ? 'رمي أحجار الشطرنج' : 'ليزر');
+  $('#pad .fire').setAttribute('aria-label', lj ? 'رمي ورقة الامتحان' : sh ? 'فلاش' : yz ? 'رمي أحجار الشطرنج' : 'ليزر');
   document.querySelectorAll('[data-c]').forEach((b) => {
     b.classList.toggle('sel', +b.dataset.c === n);
     b.setAttribute('aria-pressed', +b.dataset.c === n);
@@ -292,6 +301,7 @@ function newFrame() {
   return [gim, f * 140, (o * 4 + r) * 140, 140, 84];
 }
 function power() {
+  if (lj) return ljUlt();
   if (sh) return shUlt();
   if (yz) return yzUlt();
   if (jj) return jojoBurst();

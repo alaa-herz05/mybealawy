@@ -22,6 +22,7 @@ const RA = {
 };
 let riding = false;
 function mount() {
+  if (lj) return ljUlt();
   if (sh) return shUlt();
   if (yz) return yzUlt();
   if (jj) return jojoBurst();
